@@ -31,3 +31,11 @@ def env(name: str) -> str:
     if not value:
         raise SystemExit(f"Thiếu biến môi trường {name}")
     return value
+
+
+def dev_mode() -> bool:
+    """Chỉ APP_ENV=dev mới mở /docs; không đặt gì thì coi là chạy thật."""
+    try:
+        return env("APP_ENV") == "dev"
+    except SystemExit:
+        return False

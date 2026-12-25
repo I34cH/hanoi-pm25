@@ -37,3 +37,17 @@ def usable_measurements(conn: psycopg.Connection, sensor_id: int) -> list[tuple]
         """,
         (sensor_id,),
     ).fetchall()
+
+
+def measurements_with_reason(conn: psycopg.Connection, sensor_id: int, start, end) -> list[tuple]:
+    """Chỉ để tải CSV: mọi số đo trong [start, end), giờ đang bị loại kèm lý do. Phép tính dùng usable_measurements."""
+    return conn.execute(
+        """
+        SELECT m.hour_utc, m.pm25, e.reason FROM app.measurements m
+        LEFT JOIN app.measurement_exclusions e
+          ON e.sensor_id = m.sensor_id AND e.hour_utc = m.hour_utc AND NOT e.restored
+        WHERE m.sensor_id = %s AND m.hour_utc >= %s AND m.hour_utc < %s
+        ORDER BY m.hour_utc
+        """,
+        (sensor_id, start, end),
+    ).fetchall()

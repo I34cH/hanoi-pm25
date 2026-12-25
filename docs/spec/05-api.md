@@ -45,6 +45,16 @@ Mọi đường dẫn đi qua Next.js dưới `/api`. Lỗi trả `{"detail": ".
  "excluded": [{"reason": "Số đo đứng yên", "source": "auto", "hours": 0}]}
 ```
 
+Chi tiết đã chốt của API công khai:
+
+- `/health` trả `{"status": "ok"}`. Thân yêu cầu trên 10 KB trả 413. Chỉ `APP_ENV=dev` mới mở `/docs`, `/redoc`,
+  `/openapi.json`. Tham số lạ trả 422.
+- `history` gồm `days` ngày lịch liên tiếp, tăng dần, kết thúc ở hôm qua (giờ Hà Nội).
+- `scores.live` chỉ chấm ngày đích trước hôm nay. `from` là ngày đích đầu tiên có đủ ba loại dự báo, `null` nếu chưa
+  có; `excluded` đếm từ ngày đó đến hết hôm qua. Mốc chưa có ngày nào thì `days` là 0, `mae` và `bias` là `null`.
+- `export.csv`: thiếu `kind` thì là `measurements`; `from`, `to` tính cả hai đầu, theo ngày Hà Nội (với dự báo là
+  ngày đích). UTF-8 có BOM, ba dòng `#` ghi đơn vị, múi giờ, nguồn, rồi đến dòng tiêu đề. Giờ ghi kèm `+07:00`.
+
 ## Tài khoản (R2)
 
 Đăng nhập và đăng xuất do Supabase xử lý, FastAPI không có endpoint cho việc đó.

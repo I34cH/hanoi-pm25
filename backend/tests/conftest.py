@@ -2,9 +2,12 @@ from pathlib import Path
 
 import psycopg
 import pytest
+from fastapi.testclient import TestClient
 from psycopg import sql
+from psycopg.conninfo import make_conninfo
 
 from app.config import env
+from app.main import create_app
 from app.db import LOCAL_HOSTS, conn_params
 
 MIGRATIONS = Path(__file__).resolve().parents[2] / "database" / "migrations"
@@ -54,3 +57,10 @@ def no_network(monkeypatch):
     monkeypatch.setattr("requests.get", blocked)
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.setenv("OPENAQ_API_KEY", "khoa-gia-de-test")
+
+
+@pytest.fixture
+def client(conn, db_params, monkeypatch):
+    """API trỏ vào DB test."""
+    monkeypatch.setenv("DATABASE_URL", make_conninfo(**db_params))
+    return TestClient(create_app(dev=False))
