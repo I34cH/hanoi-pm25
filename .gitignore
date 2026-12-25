@@ -1,0 +1,25 @@
+# Bí mật
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Frontend
+node_modules/
+dist/
+.next/
+
+# Dữ liệu tải về, mô hình đã train
+/data/
+*.joblib
+
+# Cá nhân
+.claude/settings.local.json
+.claude/worktrees/
+.taste-skill/
+CLAUDE.local.md
