@@ -16,10 +16,18 @@ async function eventually(text, path = "/") {
   for (let i = 0; i < 20; i++) {
     const response = await fetch(WEB + path);
     assert.equal(response.status, 200);
-    if ((await response.text()).includes(text)) return i + 1;
+    if ((await response.text()).replaceAll("<!-- -->", "").includes(text)) return i + 1;
     await wait(200);
   }
   assert.fail(`Không thấy "${text}" ở ${path}`);
+}
+/** Chờ dựng xong: gọi /revalidate lúc trang đang dựng dở thì lần gọi đó bị mất. */
+async function settled(path) {
+  for (let i = 0; i < 40; i++) {
+    if ((await fetch(WEB + path)).headers.get("x-nextjs-cache") === "HIT") return;
+    await wait(200);
+  }
+  assert.fail(`${path} dựng mãi không xong`);
 }
 
 try {
@@ -30,7 +38,7 @@ try {
   }
   await state("mac-dinh");
   await refresh();
-  await eventually("39");
+  await eventually(">39<");
 
   const { headers } = await fetch(WEB);
   assert.match(headers.get("content-security-policy"), /frame-ancestors 'none'/);
@@ -44,17 +52,31 @@ try {
   assert.equal((await fetch(`${WEB}/revalidate?secret=${SECRET}`)).status, 405);
   assert.equal((await fetch(`${WEB}/api/history?days=5`).then((r) => r.json())).days.length, 5);
 
+  const links = [...(await (await fetch(`${WEB}/du-lieu`)).text()).matchAll(/href="(\/api\/export[^"]+)"/g)];
+  assert.equal(links.length, 2);
+  for (const [, href] of links) assert.equal((await fetch(WEB + href.replaceAll("&amp;", "&"))).status, 200, href);
+
+  await settled("/du-lieu");
+  await state("co-diem");
+  await refresh();
+  await eventually("Trong 20 ngày", "/du-lieu");
+  await state("mac-dinh");
+  await refresh();
+  await eventually("Mới có 0 ngày", "/du-lieu");
+  await eventually("bỏ sót 16 ngày", "/phuong-phap");
+  await settled("/phuong-phap");
+
   await state("o-nhiem-nang");
-  assert.ok(!(await (await fetch(WEB)).text()).includes("162"), "trang đổi khi chưa ai gọi /revalidate");
+  assert.ok(!(await (await fetch(WEB)).text()).includes(">162<"), "trang đổi khi chưa ai gọi /revalidate");
   assert.equal((await refresh()).status, 200);
-  console.log("Số mới hiện ở lần mở thứ", await eventually("162"));
+  console.log("Số mới hiện ở lần mở thứ", await eventually(">162<"));
 
   await state("hong");
   await refresh();
   for (let i = 0; i < 5; i++) {
     const response = await fetch(WEB);
     assert.equal(response.status, 200);
-    assert.ok((await response.text()).includes("162"), "API hỏng thì phải giữ bản cũ");
+    assert.ok((await response.text()).includes(">162<"), "API hỏng thì phải giữ bản cũ");
     await wait(300);
   }
   await state("chua-co-du-bao");
@@ -62,7 +84,7 @@ try {
   await eventually("Chưa có dự báo");
   await state("mac-dinh");
   await refresh();
-  await eventually("39");
+  await eventually(">39<");
   console.log("Web chạy đúng");
 } finally {
   web.kill();

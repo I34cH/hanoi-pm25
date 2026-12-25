@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { HistoryDay, Latest, ModelScore, Scores } from "./api.ts";
-import { accuracyLine, addDays, dayName, hanoiDate, homeView, issuedAt, levelByName, missingDays, oneDayAhead, scaleMax, yesterdayLine } from "./forecast.ts";
+import { accuracyLine, addDays, dayName, hanoiDate, homeView, issuedAt, levelByName, decimal, missingDays, oneDayAhead, scaleMax, yesterdayLine } from "./forecast.ts";
 
 test("ngày Hà Nội đổi lúc 17:00 UTC", () => {
   assert.equal(hanoiDate(new Date("2026-12-24T16:59:59Z")), "2026-12-24");
@@ -86,4 +86,8 @@ test("ngày chưa nạp số đo vẫn có chỗ trên biểu đồ", () => {
   assert.deepEqual(missingDays(past(24, 40), "2026-12-27"), ["2026-12-25", "2026-12-26"]);
   assert.deepEqual(missingDays([], "2026-12-27"), []);
   assert.deepEqual(missingDays(past(24, 40), undefined), []);
+});
+
+test("số lẻ viết kiểu Việt Nam", () => {
+  assert.deepEqual([6.6, 11, 12.48, null].map(decimal), ["6,6", "11", "12,5", "—"]);
 });

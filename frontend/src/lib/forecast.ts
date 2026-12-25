@@ -32,6 +32,16 @@ export function shortDate(date: string): string {
   return `${date.slice(8)}/${date.slice(5, 7)}`;
 }
 
+/** "25/12/2026" */
+export function fullDate(date: string): string {
+  return `${shortDate(date)}/${date.slice(0, 4)}`;
+}
+
+/** Tối đa một số lẻ, dấu phẩy kiểu Việt Nam: 6,6 */
+export function decimal(value: number | null): string {
+  return value === null ? "—" : String(Math.round(value * 10) / 10).replace(".", ",");
+}
+
 const WEEKDAYS = ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"];
 
 /** "Hôm nay", "Ngày mai", hoặc tên thứ. Ngày đã qua không bao giờ được gọi là hôm nay. */
