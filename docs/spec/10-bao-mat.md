@@ -86,6 +86,6 @@ là SRI nhưng còn thử nghiệm. Ghi điểm này là rủi ro chấp nhận,
 
 ## Báo cáo
 
-Kết quả ghi vào `docs/bao-cao-bao-mat.md`: mỗi nhóm có cách thử, kết quả, bằng chứng (đã che token và email), mức độ, cách
+Kết quả ghi vào [báo cáo bảo mật](../bao-cao-bao-mat.md): mỗi nhóm có cách thử, kết quả, bằng chứng (đã che token và email), mức độ, cách
 sửa, kết quả thử lại. Mục không thử được phải ghi "chưa thử", không ghi "đạt". Làm hai lần: trước khi công khai R1 và sau R3.
 Lần đầu chưa có đăng nhập và phân quyền nên các nhóm đó ghi "chưa thử". Header và chứng chỉ trên link thật kiểm tra ngay sau khi deploy.
