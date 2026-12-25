@@ -25,7 +25,8 @@ Vercel dùng *transaction pooler* (cổng 6543) và phải tắt prepared statem
 **Tổng chi phí:** 0 đồng cho cả R1, R2, R3, vì hệ thống không gửi email.
 
 - Vì API và DB có thể ngủ, trang không gọi API lúc khách mở. Cuối job hằng ngày: gọi `/health` đến khi API thức, gọi
-  `/revalidate`, rồi mở trang một lần để dựng lại.
+  `/revalidate` (`Authorization: Bearer <REVALIDATE_SECRET>`), rồi mở từng trang công khai một lần để dựng lại.
+  Lần mở đó vẫn nhận bản cũ. API hỏng thì khách tiếp tục thấy bản gần nhất, không thấy trang lỗi.
 - Khóa bí mật đặt trong GitHub Secrets và biến môi trường của nơi deploy, không nằm trong code hay log.
 - Quyền của từng tài khoản DB: [SPEC 03](03-database.md).
 - Biến môi trường thêm:

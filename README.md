@@ -36,7 +36,7 @@ hanoi-pm25/
 
 | Phần | Công nghệ |
 | --- | --- |
-| Ngôn ngữ | Python 3.13, Node.js >= 20.9 |
+| Ngôn ngữ | Python 3.13, Node.js >= 22.18 |
 | Dữ liệu, mô hình | pandas, requests, scikit-learn |
 | Database | PostgreSQL 16 (Docker Compose), psycopg 3, SQL thuần |
 | Backend, frontend | FastAPI, Uvicorn; Next.js, TypeScript, Tailwind CSS |
@@ -66,4 +66,11 @@ Lệnh viết cho Git Bash trên Windows, chạy ở gốc dự án.
    cd backend
    ../.venv/Scripts/python -m app.ingest --backfill
    ../.venv/Scripts/python -m pytest -q
+   ```
+6. Chạy web (cần Node.js 22.18 trở lên). `fake-api.mjs` trả số liệu bịa để làm giao diện; muốn xem số thật thì chạy
+   `uvicorn app.main:app` trong `backend/` và đổi `API_URL` sang cổng 8000:
+   ```sh
+   cd frontend && npm ci
+   node fake-api.mjs &
+   API_URL=http://127.0.0.1:8001 npm run dev
    ```
