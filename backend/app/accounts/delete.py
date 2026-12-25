@@ -1,4 +1,8 @@
-"""Tự xóa tài khoản (FR33). Chưa thử trên Supabase thật (task I3)."""
+"""Tự xóa tài khoản (FR33).
+
+Đã thử ngày 2026-12-25 với Supabase chạy trên máy (Postgres 17, Auth thật): xóa hết auth.users, identities, sessions,
+app.users, alert_settings. Chưa thử trên dự án Supabase trên mạng (task I3).
+"""
 
 from uuid import UUID
 
