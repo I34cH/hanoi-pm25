@@ -23,8 +23,18 @@ def error(status: int, detail: str, headers: dict | None = None) -> JSONResponse
     return JSONResponse({"detail": detail}, status_code=status, headers=headers)
 
 
+def hide_query(record: logging.LogRecord) -> bool:
+    """Bỏ phần sau dấu ? trong log truy cập: ô tìm tài khoản của quản trị chứa email."""
+    client, method, path, *rest = record.args
+    record.args = (client, method, path.partition("?")[0], *rest)
+    return True
+
+
+logging.getLogger("uvicorn.access").addFilter(hide_query)
+
+
 class Guard:
-    """Chặn thân yêu cầu trên 10 KB và đổi lỗi bất ngờ thành mã tra cứu."""
+    """Chặn thân yêu cầu trên 10 KB, đổi lỗi bất ngờ thành mã tra cứu, gắn nosniff vào mọi phản hồi."""
 
     def __init__(self, app):
         self.app = app
@@ -33,6 +43,11 @@ class Guard:
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
 
+        async def respond(message):
+            if message["type"] == "http.response.start":
+                message["headers"] = [*message.get("headers", []), (b"x-content-type-options", b"nosniff")]
+            await send(message)
+
         # Đọc trước cả thân, vì yêu cầu chunked không khai Content-Length.
         messages, size, more = [], 0, True
         while more:
@@ -40,14 +55,14 @@ class Guard:
             messages.append(message)
             size += len(message.get("body", b""))
             if size > MAX_BODY:
-                return await error(413, "Thân yêu cầu quá 10 KB")(scope, receive, send)
+                return await error(413, "Thân yêu cầu quá 10 KB")(scope, receive, respond)
             more = message.get("more_body", False)
 
         async def replay():
             return messages.pop(0) if messages else await receive()
 
         try:
-            await self.app(scope, replay, send)
+            await self.app(scope, replay, respond)
         except Exception as e:
             code = secrets.token_hex(4)
             # Không ghi nội dung lỗi: nó có thể chứa chuỗi kết nối hoặc khóa.
@@ -56,7 +71,7 @@ class Guard:
                 code, type(e).__name__, getattr(e, "sqlstate", None) or "",
                 "".join(traceback.format_tb(e.__traceback__)),
             )
-            await error(500, f"Lỗi máy chủ. Mã tra cứu: {code}")(scope, receive, send)
+            await error(500, f"Lỗi máy chủ. Mã tra cứu: {code}")(scope, receive, respond)
 
 
 def http_error(request, exc: HTTPException):
