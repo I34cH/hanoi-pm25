@@ -1,0 +1,128 @@
+name: Dự báo hằng ngày
+
+on:
+  schedule:
+    - cron: "17 23 * * *" # 06:17 giờ Hà Nội
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-${{ github.ref }}
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres: # DB tạm, mất khi job xong. Dự báo cũ được giữ ở nhánh forecast-log.
+        image: postgres:16
+        env:
+          POSTGRES_USER: owner
+          POSTGRES_PASSWORD: only-inside-this-job
+          POSTGRES_DB: pm25
+        options: >-
+          --health-cmd "pg_isready -U owner -d pm25"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+        ports:
+          - 5432:5432
+    env:
+      OWNER_URL: postgresql://owner:only-inside-this-job@localhost:5432/pm25
+      DATABASE_URL: postgresql://pipeline:only-inside-this-job@localhost:5432/pm25
+      PYTHONUTF8: "1"
+    defaults:
+      run:
+        working-directory: backend
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements-pipeline.txt
+      - run: pip install --require-hashes -r requirements-pipeline.txt
+
+      - name: Tạo bảng và quyền
+        run: |
+          for f in ../database/migrations/*.sql ../database/roles.sql; do
+            psql "$OWNER_URL" -q -v ON_ERROR_STOP=1 -f "$f"
+          done
+          psql "$OWNER_URL" -q -c "ALTER ROLE pipeline PASSWORD 'only-inside-this-job'"
+
+      - name: Lấy dự báo cũ
+        env:
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          # Mã 2 nghĩa là chưa có nhánh. Lỗi khác thì dừng, để không tưởng nhầm là ngày đầu tiên.
+          code=0
+          git ls-remote --exit-code --heads "$REPO_URL" forecast-log > /dev/null || code=$?
+          if [ "$code" = 0 ]; then
+            git clone -q --depth 1 --branch forecast-log "$REPO_URL" "$RUNNER_TEMP/old"
+            cp "$RUNNER_TEMP/old/forecasts.csv" "$RUNNER_TEMP/forecasts.csv"
+          elif [ "$code" != 2 ]; then
+            exit "$code"
+          fi
+          python -m app.forecast.log restore "$RUNNER_TEMP/forecasts.csv"
+
+      - name: Nạp số đo và thời tiết
+        env:
+          OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
+        run: python -m app.ingest --backfill
+
+      - name: Phát hành dự báo
+        id: issue
+        run: |
+          code=0
+          python -m app.forecast.issue || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          [ "$code" = 0 ] || [ "$code" = 3 ]
+
+      - run: python -m app.forecast.log append "$RUNNER_TEMP/forecasts.csv"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: forecasts
+          path: ${{ runner.temp }}/forecasts.csv
+          if-no-files-found: error
+          retention-days: 7
+    outputs:
+      code: ${{ steps.issue.outputs.code }}
+
+  log:
+    needs: forecast
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: forecasts
+          path: ${{ runner.temp }}/new
+      - name: Ghi vào nhánh forecast-log
+        run: bash .github/push-forecast-log.sh "$RUNNER_TEMP/new/forecasts.csv"
+
+  # Thiếu ridge ở một mốc: phần có được vẫn lưu, nhưng cả lần chạy phải báo đỏ.
+  check:
+    needs: [forecast, log]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - env:
+          CODE: ${{ needs.forecast.outputs.code }}
+        run: |
+          if [ "$CODE" != 0 ]; then
+            echo "::error::Chưa phát hành đủ dự báo 3 ngày (mã ${CODE:-không có}). Xem log của job forecast."
+            exit 1
+          fi
