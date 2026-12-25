@@ -1,8 +1,8 @@
 # SPEC 08: Vận hành
 
-> **Nơi deploy (chọn 2026-12-25):** web ở Netlify, API ở Render, DB và đăng nhập ở Supabase. Trước khi deploy, job hằng ngày dùng
-> PostgreSQL tạm trong GitHub Actions: mỗi sáng nạp lại lịch sử từ nguồn và lấy dự báo cũ từ nhánh `forecast-log`.
-> Chỉ lần chạy trên `main` mới được ghi vào `forecast-log`; chạy thử trên `dev` thì không.
+> **Nơi deploy (chọn 2026-12-25):** web ở Netlify, API ở Render, DB và đăng nhập ở Supabase. Job hằng ngày trên `main` ghi vào
+> Supabase (secret `PIPELINE_DATABASE_URL`) và nhánh `forecast-log`. Chạy thử trên nhánh khác thì dùng PostgreSQL tạm trong
+> GitHub Actions, không đụng tới dữ liệu thật.
 
 | Phần | Nơi chạy | Miễn phí đến đâu (đọc ngày 2026-12-25) |
 | --- | --- | --- |

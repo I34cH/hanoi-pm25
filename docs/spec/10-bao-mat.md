@@ -36,7 +36,7 @@ Dựa trên `CHECKLIST_PENTEST.docx` của bạn (18 nhóm) và [OWASP Top 10:20
 - **FR50** Có file khóa phiên bản cho cả Python và npm. GitHub Actions ghim theo mã commit đầy đủ, mặc định chỉ
   `contents: read`. CI chạy `pip-audit`, `npm audit` và quét khóa bí mật.
 - **FR51** Tắt Data API của Supabase. Bảng nằm trong schema `app`, thu hồi mọi quyền của `anon` và `authenticated`.
-- **FR52** Mọi kết nối DB ra ngoài máy bắt buộc TLS. Postgres trong Docker trên máy bạn thì không cần. Mỗi nơi dùng tài khoản riêng theo [SPEC 03](03-database.md).
+- **FR52** Mọi kết nối DB ra ngoài máy bắt buộc TLS, và Supabase bật *Enforce SSL* để từ chối kết nối không mã hóa. Postgres trong Docker trên máy bạn thì không cần. Mỗi nơi dùng tài khoản riêng theo [SPEC 03](03-database.md).
 - **FR53** Sau khi phát hành, job ghi thêm dự báo vào `forecasts.csv` ở nhánh `forecast-log`. Đây vừa là bản sao lưu, vừa
   là bằng chứng công khai rằng dự báo có trước số đo. Các cột: `issued_on, target_date, sensor_id,
   model, pm25, lo80, hi80, created_at`. Chỉ bước này được cấp `contents: write`.
