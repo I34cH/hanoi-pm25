@@ -122,6 +122,30 @@ jobs:
       - name: Ghi vào nhánh forecast-log
         run: bash .github/push-forecast-log.sh "$RUNNER_TEMP/new/forecasts.csv"
 
+  # Chạy cả khi thiếu ridge hoặc ghi forecast-log lỗi, để trang luôn hiện những gì DB có.
+  refresh:
+    needs: forecast
+    if: github.ref == 'refs/heads/main' && vars.WEB_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions: {}
+    steps:
+      - name: Đợi API thức rồi làm mới web
+        env:
+          API_URL: ${{ vars.API_URL }}
+          WEB_URL: ${{ vars.WEB_URL }}
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+        run: |
+          curl -sSf --retry 15 --retry-all-errors --retry-delay 10 --max-time 30 "$API_URL/health"
+          curl -sSf --max-time 60 -X POST -H "Authorization: Bearer $REVALIDATE_SECRET" "$WEB_URL/revalidate"
+          # Lần mở đầu nhận bản cũ và kích hoạt dựng lại, lần sau mới là bản mới.
+          for turn in 1 2; do
+            for page in / /du-lieu /phuong-phap; do
+              curl -sSf --max-time 60 -o /dev/null -w "$page %{http_code}\n" "$WEB_URL$page"
+            done
+            sleep 15
+          done
+
   # Thiếu ridge ở một mốc: phần có được vẫn lưu, nhưng cả lần chạy phải báo đỏ.
   check:
     needs: [forecast, log]
