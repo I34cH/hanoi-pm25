@@ -2,3 +2,4 @@ psycopg[binary]
 requests
 fastapi
 uvicorn
+pyjwt[crypto]

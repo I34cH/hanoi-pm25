@@ -32,7 +32,7 @@ Dựa trên `CHECKLIST_PENTEST.docx` của bạn (18 nhóm) và [OWASP Top 10:20
 - **FR47** Lỗi 500 chỉ trả câu chung và mã tra cứu. Chi tiết nằm trong log máy chủ, không có token hay chuỗi kết nối.
 - **FR48** `/revalidate` so mã bằng hàm có thời gian không đổi, chỉ nhận POST.
 - **FR49** Log của Vercel gói Hobby chỉ giữ 1 giờ, nên người đã đăng nhập mà bị từ chối 403 thì ghi vào `audit_log`
-  với `action = 'denied'`.
+  với `action = 'denied'`. Cùng người và cùng đường dẫn thì mỗi phút ghi một dòng, để không ai làm đầy DB.
 - **FR50** Có file khóa phiên bản cho cả Python và npm. GitHub Actions ghim theo mã commit đầy đủ, mặc định chỉ
   `contents: read`. CI chạy `pip-audit`, `npm audit` và quét khóa bí mật.
 - **FR51** Tắt Data API của Supabase. Bảng nằm trong schema `app`, thu hồi mọi quyền của `anon` và `authenticated`.

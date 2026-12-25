@@ -9,11 +9,13 @@ from app import config, db
 H = datetime(2026, 1, 1, tzinfo=timezone.utc)
 
 
-def test_four_tables_in_app_schema_only(conn):
+def test_tables_in_app_schema_only(conn):
     tables = conn.execute(
         "SELECT schemaname, tablename FROM pg_tables WHERE schemaname IN ('app', 'public') ORDER BY 2"
     ).fetchall()
-    assert tables == [("app", t) for t in ("forecasts", "measurement_exclusions", "measurements", "weather_forecasts")]
+    assert tables == [("app", t) for t in (
+        "alert_settings", "audit_log", "forecasts", "measurement_exclusions", "measurements", "pipeline_runs",
+        "users", "weather_forecasts")]
 
 
 @pytest.mark.parametrize("statement", [

@@ -24,9 +24,9 @@ hanoi-pm25/
 ├── .env.example          # mẫu; .env thật không commit
 ├── compose.yaml          # PostgreSQL chạy local
 ├── backend/
-│   ├── app/              # ingest, forecast, api
+│   ├── app/              # ingest, forecast, api, accounts, admin
 │   └── tests/
-├── database/migrations/  # schema bằng SQL thuần
+├── database/             # schema, quyền bằng SQL thuần
 ├── frontend/src/         # giao diện Next.js
 ├── notebooks/            # khám phá dữ liệu; không chứa code chạy thật
 └── docs/                 # prd (làm gì), spec (làm thế nào)
@@ -56,7 +56,11 @@ Lệnh viết cho Git Bash trên Windows, chạy ở gốc dự án.
    python -m venv .venv
    .venv/Scripts/python -m pip install -r backend/requirements-pipeline.txt
    ```
-4. Chạy migration (một lần), bằng lệnh ở đầu [001_init.sql](database/migrations/001_init.sql).
+4. Tạo bảng và quyền (một lần):
+   ```sh
+   docker compose exec db sh -c 'for f in /database/local/auth_stub.sql /database/migrations/*.sql /database/roles.sql; do
+     psql -U $POSTGRES_USER -d $POSTGRES_DB -v ON_ERROR_STOP=1 -f $f || exit 1; done'
+   ```
 5. Nạp lịch sử và chạy test:
    ```sh
    cd backend

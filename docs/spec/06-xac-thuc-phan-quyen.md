@@ -30,7 +30,7 @@ Supabase cho biết **người đó là ai**. **Được làm gì** do FastAPI v
   `/tai-khoan`. Không nhận địa chỉ quay về từ tham số, để tránh chuyển hướng tới trang lạ.
 - **FR22** FastAPI kiểm tra token bằng khóa công khai (JWKS) của dự án: chữ ký, danh sách thuật toán bất đối xứng cố
   định, `iss`, `aud`, `exp`. Khóa được lưu tạm, không tải lại ở mỗi lần gọi.
-- **FR23** Ba hàm phụ thuộc: `optional_user`, `require_member`, `require_admin`. Router `/api/admin` gắn
+- **FR23** Ba hàm phụ thuộc: `token_user` (token hợp lệ, chỉ dùng cho `POST /api/me`), `require_member`, `require_admin`. Router `/api/admin` gắn
   `require_admin` ở cấp router, để thêm endpoint mới không thể quên.
 - **FR24** Đọc quyền và trạng thái khóa từ DB ở **mỗi** lần gọi. Không đọc quyền từ token hay `user_metadata`, vì
   người dùng tự sửa được `user_metadata`.
@@ -38,7 +38,7 @@ Supabase cho biết **người đó là ai**. **Được làm gì** do FastAPI v
   của người dùng (CSRF).
 - **FR26** API của thành viên luôn lấy id từ token, không nhận `user_id` từ trình duyệt.
 - **FR27** Cấp quản trị viên đầu tiên bằng `python -m app.accounts.grant_admin <email>`, sau khi người đó đã đăng nhập
-  một lần. Tài khoản Google của quản trị phải bật xác minh hai bước.
+  một lần. Không có đúng một tài khoản khớp, hoặc tài khoản đang bị khóa, thì từ chối. Tài khoản Google của quản trị phải bật xác minh hai bước.
 - **FR28** Khóa, hạ quyền hoặc tự xóa quản trị viên cuối cùng trả 409. Kiểm tra và ghi trong một transaction có khóa
   dòng, để hai thao tác cùng lúc không lọt qua.
 - **FR33** Xóa tài khoản là xóa người dùng trong Supabase, dữ liệu trong `app` mất theo. Token cũ còn hạn cũng không
