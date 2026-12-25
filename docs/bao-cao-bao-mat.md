@@ -21,7 +21,7 @@
 | 8 | Server-Side Vulnerabilities | Tìm trong code mọi lời gọi mạng, đọc XML, pickle, chạy lệnh; ép `/_next/image` gọi địa chỉ trong máy | **Đạt:** chỉ gọi địa chỉ cố định, không dùng các hàm kia |
 | 9 | Security Misconfiguration | Header, `Origin` lạ, 5 phương thức lạ, `/docs`, `/openapi.json`; gọi REST của Supabase bằng khóa công khai | **Đã sửa** lỗi 3. Còn lại đạt: đủ 5 header ở mọi trang, không có CORS, Data API đã tắt (503) |
 | 10 | Sensitive Data Exposure | Quét khóa trong 24 commit và trong JS đã build; đọc JSON của `/api/admin/users` và nhật ký | **Đạt:** 0 khóa, quản trị không thấy ngưỡng, nhật ký không có email |
-| 11 | Cryptography | Kết nối Supabase không TLS bằng cả hai tài khoản, cả hai cổng | **Đạt:** đều bị từ chối. **Chưa thử** chứng chỉ của link thật |
+| 11 | Cryptography | Kết nối Supabase không TLS bằng cả hai tài khoản, cả hai cổng | **Đạt:** đều bị từ chối. Link web thật: TLS 1.3, chứng chỉ hợp lệ, `http` tự chuyển sang `https` |
 | 12 | Business Logic | `UPDATE`, `DELETE`, `TRUNCATE` dự báo và nhật ký bằng cả hai tài khoản DB; hai quản trị hạ quyền nhau cùng lúc 15 lượt; chạy job hai lần | **Đạt:** đều bị chặn, luôn còn ít nhất một quản trị, dự báo không đổi |
 | 13 | API Security | Gửi kèm `role`, `locked`, `user_id`; token tự khai là quản trị; `/revalidate` sai mã | **Đạt:** 422, vẫn là thành viên, 401. **Chưa thử** giới hạn theo IP trên Netlify |
 | 14 | Client-side Security | Nhúng 3 trang vào iframe; `//ten-mien-khac`; `?next=`; kho lưu trữ của trình duyệt | **Đạt:** iframe bị chặn 3/3, không chuyển ra ngoài, không lưu gì. **Chưa thử** `?next=` ở đăng nhập (chưa có) |
@@ -47,4 +47,9 @@
 
 ## Chưa thử
 
-Làm ở lượt 2, sau khi có đăng nhập và trang quản trị: đăng nhập Google thật, đăng xuất, `?next=`, XSS ở trang quản trị. Sau khi có link: chứng chỉ, header và giới hạn theo IP trên Netlify, chỉ xem như người dùng thường.
+Làm ở lượt 2, sau khi có đăng nhập và trang quản trị: đăng nhập Google thật, đăng xuất, `?next=`, XSS ở trang quản trị. Giới hạn theo IP trên Netlify cũng chưa thử, vì muốn thử phải gọi dồn dập lên máy chủ của họ.
+
+## Xem trên link thật, 25/12/2026
+
+Chỉ mở như người dùng thường ở https://hanoi-pm25.netlify.app: đủ 5 header, `/revalidate` không mã hoặc sai mã trả 401, `/api/me` trả 401,
+`/docs` trả 404, file nội bộ của bản dựng trả 404, Chrome không báo lỗi ở ba trang.

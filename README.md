@@ -3,7 +3,7 @@
 Mỗi sáng dự báo bụi mịn PM2.5 ở Hà Nội cho 3 ngày, từ số đo của trạm (OpenAQ) và dự báo thời tiết
 (Open-Meteo), rồi công khai dự báo cạnh số đo thật.
 
-> Trạng thái: đang xây R1, chưa deploy.
+**Xem trang: https://hanoi-pm25.netlify.app**
 
 Tài liệu:
 - [docs/prd](docs/prd/01-tong-quan.md): làm gì, cho ai, phân quyền
@@ -42,7 +42,7 @@ hanoi-pm25/
 | Backend, frontend | FastAPI, Uvicorn; Next.js, TypeScript, Tailwind CSS |
 | Đăng nhập (R2) | Supabase Auth, chỉ Google |
 | Chạy tự động, kiểm thử | GitHub Actions, pytest |
-| Deploy (dự kiến) | Netlify (web), Render (API), Supabase (database, đăng nhập) |
+| Deploy | Netlify (web), Render (API), Supabase (database, đăng nhập) |
 
 ## Cài đặt
 
