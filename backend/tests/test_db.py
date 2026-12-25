@@ -81,3 +81,10 @@ def test_missing_variable_is_named(monkeypatch, tmp_path):
 def test_fixture_refuses_a_database_it_must_not_drop(params):
     with pytest.raises(RuntimeError):
         test_params(params)
+
+
+def test_connect_never_prepares_statements(conn):
+    with db.connect() as c:
+        for _ in range(8):  # psycopg mặc định prepare sau 5 lần
+            c.execute("SELECT %s::int", (1,))
+        assert c.execute("SELECT count(*) FROM pg_prepared_statements").fetchone()[0] == 0

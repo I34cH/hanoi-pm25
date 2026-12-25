@@ -68,8 +68,8 @@ export async function getLatest(): Promise<Latest | null> {
   return response.status === 404 ? null : response.json();
 }
 
-export async function getHistory(): Promise<HistoryDay[]> {
-  const response = await get("/api/history?days=30");
+export async function getHistory(days = 30): Promise<HistoryDay[]> {
+  const response = await get(`/api/history?days=${days}`);
   if (!response.ok) throw new Error("API không có /api/history");
   return (await response.json()).days;
 }

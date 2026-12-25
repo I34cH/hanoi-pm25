@@ -7,7 +7,7 @@ Dựa trên `CHECKLIST_PENTEST.docx` của bạn (18 nhóm) và [OWASP Top 10:20
 | Nơi | Được không |
 | --- | --- |
 | **Máy của bạn** (Docker, web chạy bằng `next start`) | Được, đây là nơi làm toàn bộ pentest |
-| **Vercel** | **Không.** Họ xếp "Penetration testing" và thử tải không xin phép vào [mục không bao giờ hợp lệ](https://vercel.com/docs/limits/fair-use-guidelines). Trên link thật chỉ xem header, chứng chỉ và thử quyền bằng tay như người dùng bình thường |
+| **Netlify, Render** | **Không.** Chưa đọc quy định của họ về pentest nên coi như không được phép. Trên link thật chỉ xem header, chứng chỉ và thử quyền bằng tay như người dùng bình thường |
 | **Dự án Supabase của bạn** | [Được, không cần xin phép](https://supabase.com/docs/guides/security/security-testing.md), trừ gửi dồn dập, từ chối dịch vụ, đụng dự án người khác |
 | OpenAQ, Open-Meteo, Google | Không |
 
@@ -22,8 +22,8 @@ Dựa trên `CHECKLIST_PENTEST.docx` của bạn (18 nhóm) và [OWASP Top 10:20
 
 - **FR43** Header trên mọi trang: `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options`,
   `Referrer-Policy`, `Permissions-Policy`; CSP có `frame-ancestors 'none'`, `connect-src` chỉ gồm web và Supabase.
-- **FR44** Giới hạn số lần gọi `/api/*` theo IP bằng luật tường lửa của Vercel (gói Hobby có 1 luật mỗi project).
-  Nếu phải chuyển API sang Render thì chỉ đường đi qua web được giới hạn, ghi vào báo cáo là rủi ro còn lại. Mọi API
+- **FR44** Giới hạn số lần gọi `/api/*` theo IP bằng [luật trong `netlify.toml`](https://docs.netlify.com/manage/security/secure-access-to-sites/rate-limiting/),
+  gói nào cũng dùng được. Chỉ đường đi qua web được giới hạn; gọi thẳng địa chỉ Render thì không, ghi vào báo cáo là rủi ro còn lại. Mọi API
   có giới hạn cứng: `days` ≤ 365, CSV ≤ 366 ngày, 50 dòng mỗi trang, thân yêu cầu ≤ 10 KB.
 - **FR45** Không bật CORS. Tắt `/docs`, `/redoc`, `/openapi.json` khi chạy thật.
 - **FR46** Mọi dữ liệu vào đi qua Pydantic, từ chối trường lạ. SQL luôn truyền tham số. Không dùng
@@ -31,7 +31,7 @@ Dựa trên `CHECKLIST_PENTEST.docx` của bạn (18 nhóm) và [OWASP Top 10:20
   chạy nó như công thức.
 - **FR47** Lỗi 500 chỉ trả câu chung và mã tra cứu. Chi tiết nằm trong log máy chủ, không có token hay chuỗi kết nối.
 - **FR48** `/revalidate` so mã bằng hàm có thời gian không đổi, chỉ nhận POST.
-- **FR49** Log của Vercel gói Hobby chỉ giữ 1 giờ, nên người đã đăng nhập mà bị từ chối 403 thì ghi vào `audit_log`
+- **FR49** Log của nơi chạy API không giữ lâu, nên người đã đăng nhập mà bị từ chối 403 thì ghi vào `audit_log`
   với `action = 'denied'`. Cùng người và cùng đường dẫn thì mỗi phút ghi một dòng, để không ai làm đầy DB.
 - **FR50** Có file khóa phiên bản cho cả Python và npm. GitHub Actions ghim theo mã commit đầy đủ, mặc định chỉ
   `contents: read`. CI chạy `pip-audit`, `npm audit` và quét khóa bí mật.
@@ -60,7 +60,7 @@ là SRI nhưng còn thử nghiệm. Ghi điểm này là rủi ro chấp nhận,
 | 8 | Server-Side Vulnerabilities | Máy chủ chỉ gọi địa chỉ cố định (SSRF), không đọc XML (XXE), không dùng pickle hay joblib (Insecure Deserialization) | Tìm trong code mọi lời gọi mạng và hàm đọc dữ liệu |
 | 9 | Security Misconfiguration | FR43, FR45, FR51: Missing Security Headers, CORS | Kiểm tra header; `Origin` lạ; phương thức HTTP lạ; gọi REST của Supabase bằng khóa công khai phải bị từ chối |
 | 10 | Sensitive Data Exposure | Sensitive Information Disclosure, Exposed Credentials / Secrets. PRD 03: quản trị không thấy ngưỡng | Quét khóa trong toàn bộ lịch sử git và trong JS đã build; đọc kỹ JSON của `/api/admin/users` |
-| 11 | Cryptography | FR52. Vercel và Supabase lo HTTPS: SSL/TLS Weakness | Kiểm tra chứng chỉ; thử kết nối DB không TLS phải bị từ chối |
+| 11 | Cryptography | FR52. Netlify, Render và Supabase lo HTTPS: SSL/TLS Weakness | Kiểm tra chứng chỉ; thử kết nối DB không TLS phải bị từ chối |
 | 12 | Business Logic | FR8, FR28, bảng `forecasts` chỉ thêm: Business Logic, Race Condition | Hai quản trị cùng hạ quyền nhau một lúc; chạy job hai lần; `UPDATE forecasts` bằng cả hai tài khoản DB |
 | 13 | API Security | FR23, FR26, FR44, FR46: BFLA (Broken Function Level Authorization), Mass Assignment | Gửi kèm `role`, `locked`, `user_id` vào `PUT /api/me/alert`: phải 422 |
 | 14 | Client-side Security | FR21, FR43: Clickjacking, Open Redirect. Không dùng WebSocket | Nhúng trang vào iframe; `?next=https://...` ở đăng nhập không có tác dụng |

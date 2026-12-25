@@ -22,7 +22,8 @@ def conn_params(url: str) -> dict:
 
 
 def connect(url: str | None = None) -> psycopg.Connection:
-    return psycopg.connect(**conn_params(url or env("DATABASE_URL")))
+    # Transaction pooler của Supabase không giữ prepared statement giữa các giao dịch.
+    return psycopg.connect(**conn_params(url or env("DATABASE_URL")), prepare_threshold=None)
 
 
 def usable_measurements(conn: psycopg.Connection, sensor_id: int) -> list[tuple]:

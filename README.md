@@ -42,7 +42,7 @@ hanoi-pm25/
 | Backend, frontend | FastAPI, Uvicorn; Next.js, TypeScript, Tailwind CSS |
 | Đăng nhập (R2) | Supabase Auth, chỉ Google |
 | Chạy tự động, kiểm thử | GitHub Actions, pytest |
-| Deploy (dự kiến) | Vercel, Supabase |
+| Deploy (dự kiến) | Netlify (web), Render (API), Supabase (database, đăng nhập) |
 
 ## Cài đặt
 
