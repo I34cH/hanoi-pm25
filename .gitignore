@@ -18,8 +18,20 @@ dist/
 /data/
 *.joblib
 
-# Cá nhân
-.claude/settings.local.json
-.claude/worktrees/
+# Tài liệu nội bộ và cấu hình AI agent, chỉ để trên máy
+/.ai/
+/.agents/
+/.claude/
+/AGENTS.md
+/CLAUDE.md
+/CLAUDE.local.md
+/docs/tasks/
+/docs/ui/
 .taste-skill/
-CLAUDE.local.md
+
+# Máy và trình soạn thảo
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
