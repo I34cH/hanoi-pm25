@@ -68,6 +68,7 @@ def test_366_days_allowed_367_rejected(client):
     "from=2026-06-01",
     "from=2026-06-01&to=2026-06-01&kind=users",
     "from=2026-06-01&to=2026-06-01&x=1",
+    "from=9999-12-30&to=9999-12-31",
     "from=2026-06-01'%20OR%201=1--&to=2026-06-01",
 ])
 def test_bad_requests(client, query):

@@ -41,7 +41,7 @@ class HistoryParams(BaseModel):
 class ExportParams(BaseModel):
     model_config = ConfigDict(extra="forbid")
     start: date = Field(alias="from")
-    end: date = Field(alias="to")
+    end: date = Field(alias="to", lt=date.max)  # CSV tính tới hết ngày này, tức là cần ngày kế tiếp
     kind: Literal["measurements", "forecasts"] = "measurements"
 
     @model_validator(mode="after")

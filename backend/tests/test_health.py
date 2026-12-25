@@ -59,6 +59,20 @@ def test_unexpected_error_returns_a_code_and_leaks_nothing(monkeypatch, caplog):
         assert secret not in response.text and secret not in caplog.text
 
 
+def test_access_log_hides_the_query(caplog):
+    # Quản trị tìm tài khoản bằng ?q=<email>, nên email không được nằm lại trong log.
+    log = logging.getLogger("uvicorn.access")
+    with caplog.at_level(logging.INFO, log.name):
+        log.info('%s - "%s %s HTTP/%s" %d', "127.0.0.1:1", "GET", "/api/admin/users?q=a%40example.com", "1.1", 200)
+    assert '"GET /api/admin/users HTTP/1.1" 200' in caplog.text and "example.com" not in caplog.text
+
+
+@pytest.mark.parametrize("path, content, status", [("/nope", b"", 404), ("/nope", b"x" * (MAX_BODY + 1), 413), ("/api/scores", b"", 500)])
+def test_every_response_is_nosniff(path, content, status):
+    response = TestClient(create_app(dev=False)).request("GET", path, content=content)
+    assert response.status_code == status and response.headers["x-content-type-options"] == "nosniff"
+
+
 def test_body_over_10_kb_is_rejected():
     client = TestClient(create_app(dev=False))
     big = b"x" * (MAX_BODY + 1)
