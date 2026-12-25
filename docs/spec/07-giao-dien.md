@@ -49,10 +49,12 @@ báo vượt." Quản trị thấy thêm liên kết "Quản trị" trên thanh 
 
 ## Từng trang
 
-**`/`** theo thứ tự: tên trạm và giờ phát hành → 3 thẻ (hôm nay to nhất) → "Hôm qua: báo trước
+**`/`** theo thứ tự: câu trả lời cho hôm nay trên nền ảnh Hà Nội (mức, µg/m³, AQI, khoảng dự báo, câu sức khỏe lấy từ
+[SPEC 04](04-mo-hinh.md), trạm và giờ phát hành) → 3 ngày, mỗi ngày một hàng với thanh dao động trên cùng thang đo → "Hôm qua: báo trước
 một ngày là X, đo được Y" → biểu đồ 30 ngày, cùng mốc báo trước một ngày → sai số rút gọn kèm liên kết sang `/du-lieu` → nguồn.
-Mỗi thẻ: ngày, µg/m³, mức bằng chữ kèm ô màu, khoảng dự báo, "Có thể lên mức Kém" khi cận trên vượt 50,
-một câu ảnh hưởng sức khỏe lấy từ [SPEC 04](04-mo-hinh.md).
+"Có thể lên mức Kém" hiện khi cận trên vượt 50.
+
+Hướng hình ảnh (người dùng chọn 2026-12-25): ảnh Hà Nội thật và số lớn như Met Office, thanh dao động như Yr, nền xám xanh đậm, chữ Public Sans.
 
 **`/du-lieu`**: bảng sai số theo mốc ngày (chạy thật và backtest tách riêng, ghi số ngày) → số ngày ô nhiễm bắt
 được, bỏ sót, báo thừa → biểu đồ chọn mốc ngày và khoảng thời gian → bảng → tải CSV → số giờ đo bị loại và lý do.
@@ -78,7 +80,9 @@ trị viên cuối cùng kèm giải thích.
 
 | Trạng thái | Hiện gì |
 | --- | --- |
-| Dự báo cũ | Dải thông báo phía trên thẻ, thẻ ghi đúng ngày, không gọi ngày cũ là "hôm nay" |
+| Dự báo cũ | Dải thông báo phía trên, ghi ngày phát hành và lý do nếu biết. Bỏ ngày đã qua, câu trả lời chính là dự báo cho **hôm nay** trong bản cũ. Trước 09:00 chỉ báo "thường có sau 06:17", chưa coi là sự cố |
+| Bản gần nhất đã quá 3 ngày | Nói rõ không còn dùng được, không hiện số dự báo |
+| Thiếu một mốc | Ngày đó ghi "Chưa có dự báo cho ngày này" |
 | Chưa từng có dự báo | Giải thích và giờ phát hành kế tiếp |
 | Trạm mất dữ liệu | Đường biểu đồ đứt đoạn, bảng ghi "không có số đo" |
 | Chạy thật dưới 14 ngày | "Mới có N ngày, chưa đủ dữ liệu để kết luận" |

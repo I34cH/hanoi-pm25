@@ -1,6 +1,6 @@
 /** Phần tính toán và câu chữ, không phụ thuộc React, để thử được bằng `npm test`. */
 
-import type { HistoryDay, Scores } from "./api.ts";
+import type { ForecastDay, HistoryDay, Latest, Scores } from "./api.ts";
 
 /** Tên, màu, ngưỡng µg/m³ và câu sức khỏe theo SPEC 04. Không dùng màu này làm màu chữ. */
 export const LEVELS = [
@@ -68,4 +68,48 @@ export function accuracyLine(live: Scores["live"]): string {
   }
   const [ours, naive] = [models.ridge.mae, models.persistence.mae].map(Math.round);
   return `Trong ${days} ngày, dự báo cho ngày mai lệch trung bình ${ours} µg/m³. Đoán giống hôm qua thì lệch ${naive}.`;
+}
+
+export type Slot = { date: string; name: string; day: ForecastDay | null };
+export type HomeView = { today: string; slots: Slot[]; notice: string | null };
+
+/** Giờ Hà Nội dạng "2026-12-25T06:17", đổi mỗi phút một lần. */
+export function hanoiMinute(now: Date): string {
+  return new Date(now.getTime() + 7 * 3600_000).toISOString().slice(0, 16);
+}
+
+/**
+ * Chọn những ngày sẽ hiện, theo giờ của người xem chứ không theo giờ dựng trang (FR17).
+ * Bản phát hành hôm qua vẫn có dự báo cho hôm nay, nên hiện nó thay vì lặp lại ngày đã qua.
+ * slots[0] là hôm nay; slots rỗng khi bản gần nhất đã qua hết ba ngày.
+ */
+export function homeView(latest: Latest, history: HistoryDay[], minute: string): HomeView {
+  const clock = minute.slice(0, 10);
+  const today = clock < latest.issued_on ? latest.issued_on : clock; // đồng hồ của người xem chạy chậm
+  const slots = [0, 1, 2]
+    .map((i) => addDays(latest.issued_on, i))
+    .filter((date) => date >= today)
+    .map((date) => ({ date, name: dayName(date, today), day: latest.days.find((d) => d.date === date) ?? null }));
+  if (today === latest.issued_on) return { today, slots, notice: null };
+
+  const issued = `ngày ${shortDate(latest.issued_on)}`;
+  if (slots.length === 0) {
+    return { today, slots, notice: `Bản dự báo gần nhất phát hành ${issued} nên không còn dùng được cho hôm nay.` };
+  }
+  const using = `Đang dùng bản phát hành ${issued}.`;
+  // Lịch chạy 06:17 nhưng GitHub có thể trễ vài giờ, nên buổi sáng sớm chưa coi là có sự cố.
+  if (minute.slice(11) < "09:00") return { today, slots, notice: `Dự báo mới thường có sau 06:17 sáng. ${using}` };
+  const hours = history.find((d) => d.date === addDays(today, -1))?.valid_hours;
+  const reason = hours !== undefined && hours < 18 ? ` vì hôm qua trạm chỉ đo được ${hours} trên 24 giờ` : "";
+  return { today, slots, notice: `Hôm nay chưa có dự báo mới${reason}. ${using}` };
+}
+
+/** Một câu về hôm qua; null khi trang chưa có dữ liệu của hôm qua. */
+export function yesterdayLine(history: HistoryDay[], today: string): string | null {
+  const day = history.find((d) => d.date === addDays(today, -1));
+  if (!day) return null;
+  const { forecast, measured } = oneDayAhead(day);
+  if (measured === null) return "Hôm qua trạm không có đủ số đo.";
+  if (forecast === null) return `Hôm qua đo được ${Math.round(measured)} µg/m³.`;
+  return `Hôm qua: báo trước một ngày là ${Math.round(forecast)}, đo được ${Math.round(measured)} µg/m³.`;
 }
