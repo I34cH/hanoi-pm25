@@ -9,7 +9,15 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="vi">
-      <body>{children}</body>
+      <body className="min-h-screen bg-page font-sans text-base text-ink antialiased">
+        <a
+          href="#noi-dung"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-ink focus:px-4 focus:py-2.5 focus:font-bold focus:text-bar focus:no-underline"
+        >
+          Bỏ qua đến nội dung chính
+        </a>
+        {children}
+      </body>
     </html>
   );
 }

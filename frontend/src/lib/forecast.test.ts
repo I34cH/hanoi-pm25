@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { HistoryDay, ModelScore, Scores } from "./api.ts";
-import { accuracyLine, addDays, dayName, hanoiDate, issuedAt, levelByName, oneDayAhead, scaleMax } from "./forecast.ts";
+import type { HistoryDay, Latest, ModelScore, Scores } from "./api.ts";
+import { accuracyLine, addDays, dayName, hanoiDate, homeView, issuedAt, levelByName, missingDays, oneDayAhead, scaleMax, yesterdayLine } from "./forecast.ts";
 
 test("ngày Hà Nội đổi lúc 17:00 UTC", () => {
   assert.equal(hanoiDate(new Date("2026-12-24T16:59:59Z")), "2026-12-24");
@@ -40,4 +40,50 @@ test("dưới 14 ngày thì chưa kết luận", () => {
 test("tên mức lạ thì báo lỗi", () => {
   assert.equal(levelByName("Kém").from, 50);
   assert.throws(() => levelByName("Moderate"));
+});
+
+const latest = {
+  issued_on: "2026-12-24",
+  days: [1, 2, 3].map((horizon) => ({ horizon, date: addDays("2026-12-24", horizon - 1), pm25: horizon * 10 })),
+} as Latest;
+const past = (valid_hours: number, measured: number | null, ridge?: number) =>
+  [{ date: "2026-12-24", valid_hours, measured, forecasts: { "2": ridge ? { ridge } : null } }] as unknown as HistoryDay[];
+
+test("đúng ngày phát hành: ba ngày, không có thông báo", () => {
+  const view = homeView(latest, [], "2026-12-24T06:30");
+  assert.deepEqual(view.slots.map((s) => s.name), ["Hôm nay", "Ngày mai", "Thứ bảy"]);
+  assert.equal(view.notice, null);
+});
+
+test("bản hôm qua: lấy dự báo cho hôm nay, bỏ ngày đã qua", () => {
+  const view = homeView(latest, past(24, 40), "2026-12-25T10:00");
+  assert.deepEqual(view.slots.map((s) => [s.name, s.day?.pm25]), [["Hôm nay", 20], ["Ngày mai", 30]]);
+  assert.equal(view.notice, "Hôm nay chưa có dự báo mới. Đang dùng bản phát hành ngày 24/12.");
+  assert.match(homeView(latest, past(9, null), "2026-12-25T10:00").notice!, /chỉ đo được 9 trên 24 giờ/);
+  assert.match(homeView(latest, past(9, null), "2026-12-25T00:01").notice!, /^Dự báo mới thường có sau 06:17/);
+});
+
+test("quá ba ngày thì không còn gì để hiện; đồng hồ chậm thì theo ngày phát hành", () => {
+  assert.equal(homeView(latest, [], "2026-12-26T10:00").slots.length, 1);
+  assert.deepEqual(homeView(latest, [], "2026-12-27T10:00").slots, []);
+  assert.equal(homeView(latest, [], "2026-12-20T10:00").slots[0].name, "Hôm nay");
+});
+
+test("thiếu một mốc thì ô đó trống, không dồn ngày", () => {
+  const gap = { ...latest, days: latest.days.filter((d) => d.horizon !== 2) };
+  assert.deepEqual(homeView(gap, [], "2026-12-24T07:00").slots.map((s) => s.day?.pm25 ?? null), [10, null, 30]);
+});
+
+test("câu về hôm qua", () => {
+  assert.equal(yesterdayLine(past(24, 47.2, 52), "2026-12-25"), "Hôm qua: báo trước một ngày là 52, đo được 47 µg/m³.");
+  assert.equal(yesterdayLine(past(24, 47.2), "2026-12-25"), "Hôm qua đo được 47 µg/m³.");
+  assert.equal(yesterdayLine(past(9, null, 52), "2026-12-25"), "Hôm qua trạm không có đủ số đo.");
+  assert.equal(yesterdayLine([], "2026-12-25"), null);
+});
+
+test("ngày chưa nạp số đo vẫn có chỗ trên biểu đồ", () => {
+  assert.deepEqual(missingDays(past(24, 40), "2026-12-25"), []);
+  assert.deepEqual(missingDays(past(24, 40), "2026-12-27"), ["2026-12-25", "2026-12-26"]);
+  assert.deepEqual(missingDays([], "2026-12-27"), []);
+  assert.deepEqual(missingDays(past(24, 40), undefined), []);
 });
