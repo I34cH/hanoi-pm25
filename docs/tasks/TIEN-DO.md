@@ -16,5 +16,15 @@ Trạng thái: Chưa làm, Đang làm, Chờ review, Xong.
 | D1 | Ngày hợp lệ và đặc trưng | Xong |
 | D2 | Backtest | Xong |
 | D3 | Phát hành dự báo | Xong |
+| F2 | Ứng dụng FastAPI và `/health` | Xong |
+| F3 | Dự báo mới nhất và lịch sử | Xong |
+| F4 | Điểm số | Xong |
+| F5 | Tải CSV | Xong |
+| E1 | Nạp lại dự báo cũ từ `forecasts.csv` | Xong |
+| E2 | Tài khoản `pipeline` và `api` trên DB cục bộ | Xong |
+| E3 | Secrets trên GitHub | Chưa làm (chờ repo) |
+| E4 | Job hằng ngày | Chờ review (đã chạy thử trên Linux, chưa chạy trên GitHub) |
+| E5 | Sao lưu dự báo vào nhánh `forecast-log` | Chờ review (như E4) |
+| E6 | CI chạy test và quét phụ thuộc | Chờ review (như E4) |
 
 Các giai đoạn và task khác: Chưa làm.

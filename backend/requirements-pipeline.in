@@ -1,0 +1,5 @@
+-r requirements.in
+pandas
+scikit-learn
+pytest
+httpx2
