@@ -1,4 +1,4 @@
-"""uvicorn app.main:app  API công khai, chỉ đọc. Đặt APP_ENV=dev để mở /docs."""
+"""uvicorn app.main:app  API công khai, tài khoản và quản trị. Đặt APP_ENV=dev để mở /docs."""
 
 import logging
 import secrets
@@ -9,6 +9,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
+from app.accounts.alerts import router as alerts
+from app.accounts.routes import router as accounts
+from app.admin.routes import router as admin
 from app.api.routes import router
 from app.config import dev_mode
 
@@ -77,7 +80,8 @@ def create_app(dev: bool | None = None) -> FastAPI:
     app.add_middleware(Guard)
     app.add_exception_handler(HTTPException, http_error)
     app.add_exception_handler(RequestValidationError, invalid)
-    app.include_router(router)
+    for r in (router, accounts, alerts, admin):
+        app.include_router(r)
     return app
 
 

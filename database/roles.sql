@@ -15,6 +15,7 @@ BEGIN
   FOR r IN SELECT rolname FROM pg_roles WHERE rolname IN ('anon', 'authenticated') LOOP
     EXECUTE format('REVOKE ALL ON SCHEMA app FROM %I', r);
     EXECUTE format('REVOKE ALL ON ALL TABLES IN SCHEMA app FROM %I', r);
+    EXECUTE format('REVOKE ALL ON ALL FUNCTIONS IN SCHEMA app FROM %I', r);
   END LOOP;
 END $$;
 
@@ -24,6 +25,14 @@ GRANT USAGE ON SCHEMA app TO pipeline, api;
 
 GRANT SELECT, INSERT, UPDATE ON app.measurements, app.weather_forecasts TO pipeline;
 GRANT SELECT, INSERT ON app.forecasts, app.measurement_exclusions TO pipeline;
-GRANT SELECT ON app.measurements, app.weather_forecasts, app.forecasts, app.measurement_exclusions TO api;
+GRANT SELECT, INSERT, UPDATE ON app.pipeline_runs TO pipeline;
+
+GRANT SELECT ON app.measurements, app.weather_forecasts, app.forecasts, app.pipeline_runs TO api;
+GRANT SELECT, INSERT, UPDATE ON app.measurement_exclusions, app.users TO api;
+GRANT SELECT, INSERT, UPDATE, DELETE ON app.alert_settings TO api;
+GRANT SELECT, INSERT ON app.audit_log TO api;
+
+REVOKE ALL ON ALL FUNCTIONS IN SCHEMA app FROM PUBLIC, pipeline, api;
+GRANT EXECUTE ON FUNCTION app.delete_account(uuid) TO api;
 
 COMMIT;

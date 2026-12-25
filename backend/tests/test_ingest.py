@@ -66,6 +66,8 @@ def test_source_failure_exits_non_zero_and_writes_nothing(conn, sources, monkeyp
         cli.main()
     assert e.value.code not in (0, None) and "Open-Meteo" in str(e.value.code)
     assert count(conn, "measurements") == 0
+    assert conn.execute("SELECT step, ok, message FROM app.pipeline_runs").fetchall() == [
+        ("ingest", False, "Nguồn lỗi: Open-Meteo thời tiết: HTTP 500")]
 
 
 def test_station_config():

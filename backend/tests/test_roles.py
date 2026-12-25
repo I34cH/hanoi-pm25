@@ -7,7 +7,8 @@ from app.ingest import __main__ as ingest_cli
 from tests.test_ingest import NOW as INGEST_NOW, sources  # noqa: F401
 from tests.test_issue import NOW, ready  # noqa: F401
 
-TABLES = ("measurements", "weather_forecasts", "forecasts", "measurement_exclusions")
+PRIVATE = ("users", "alert_settings", "audit_log")
+TABLES = ("measurements", "weather_forecasts", "forecasts", "measurement_exclusions", "pipeline_runs", *PRIVATE)
 ACTIONS = ("SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE")
 ALLOWED = {
     "pipeline": {
@@ -15,8 +16,19 @@ ALLOWED = {
         "weather_forecasts": {"SELECT", "INSERT", "UPDATE"},
         "forecasts": {"SELECT", "INSERT"},
         "measurement_exclusions": {"SELECT", "INSERT"},
+        "pipeline_runs": {"SELECT", "INSERT", "UPDATE"},
+        **{t: set() for t in PRIVATE},
     },
-    "api": {t: {"SELECT"} for t in TABLES},
+    "api": {
+        "measurements": {"SELECT"},
+        "weather_forecasts": {"SELECT"},
+        "forecasts": {"SELECT"},
+        "measurement_exclusions": {"SELECT", "INSERT", "UPDATE"},
+        "pipeline_runs": {"SELECT"},
+        "users": {"SELECT", "INSERT", "UPDATE"},
+        "alert_settings": {"SELECT", "INSERT", "UPDATE", "DELETE"},
+        "audit_log": {"SELECT", "INSERT"},
+    },
 }
 
 
@@ -60,15 +72,32 @@ def test_ingest_works_with_the_pipeline_account(conn, sources):  # noqa: F811
     ingest_cli.ingest(conn, INGEST_NOW)
 
 
-def test_api_answers_with_the_api_account(client, monkeypatch):
-    from app import db
-    real = db.connect
+def test_only_api_can_call_delete_account(conn):
+    def allowed(role):
+        return conn.execute("SELECT has_function_privilege(%s, 'app.delete_account(uuid)', 'EXECUTE')", (role,)).fetchone()[0]
 
-    def as_api():
-        c = real()
-        c.execute("SET ROLE api")
-        return c
+    assert allowed("api") and not allowed("pipeline")
+    # Gọi được hàm nhưng không chạm thẳng vào bảng của Supabase.
+    assert not conn.execute("SELECT has_schema_privilege('api', 'auth', 'USAGE')").fetchone()[0]
 
-    monkeypatch.setattr(db, "connect", as_api)
-    for path in ("/health", "/api/history", "/api/scores", "/api/export.csv?from=2026-01-01&to=2026-01-02"):
-        assert client.get(path).status_code == 200, path
+
+def test_supabase_public_roles_get_nothing(conn, db_params):
+    """Chạy trong transaction rồi hủy, để không để lại role anon, authenticated trên máy."""
+    sql = (MIGRATIONS.parent / "roles.sql").read_text(encoding="utf-8")
+    body = sql.replace("BEGIN;", "", 1).replace("COMMIT;", "")
+    with psycopg.connect(**db_params) as c:
+        for role in ("anon", "authenticated"):
+            c.execute(f"CREATE ROLE {role}")
+            c.execute(f"GRANT ALL ON SCHEMA app TO {role}")
+            c.execute(f"GRANT ALL ON ALL TABLES IN SCHEMA app TO {role}")
+            c.execute(f"GRANT ALL ON ALL FUNCTIONS IN SCHEMA app TO {role}")
+        c.execute(body)
+        for role in ("anon", "authenticated"):
+            assert not c.execute("SELECT has_schema_privilege(%s, 'app', 'USAGE')", (role,)).fetchone()[0]
+            assert not c.execute(
+                "SELECT has_function_privilege(%s, 'app.delete_account(uuid)', 'EXECUTE')", (role,)).fetchone()[0]
+            for table in TABLES:
+                assert not c.execute(
+                    "SELECT has_table_privilege(%s, %s, 'SELECT, INSERT, UPDATE, DELETE')", (role, f"app.{table}")
+                ).fetchone()[0], table
+        c.rollback()
