@@ -77,5 +77,9 @@ createServer((request, response) => {
   if (url.pathname === "/api/forecast/latest") return state === "chua-co-du-bao" ? send(404, { detail: "Chưa có dự báo" }) : send(200, latest());
   if (url.pathname === "/api/history") return send(200, history(Number(url.searchParams.get("days") ?? 30)));
   if (url.pathname === "/api/scores") return send(200, scores());
+  if (url.pathname === "/api/export.csv") { // API thật từ chối tham số lạ, nên ở đây cũng vậy
+    const ok = [...url.searchParams.keys()].sort().join() === "from,kind,to";
+    return ok ? response.writeHead(200, { "Content-Type": "text/csv" }).end("hour,pm25\n") : send(422, { detail: "Tham số không hợp lệ" });
+  }
   send(404, { detail: "Không tìm thấy" });
 }).listen(Number(process.argv[2] ?? 8001), "127.0.0.1");

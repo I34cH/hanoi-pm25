@@ -95,7 +95,6 @@ export function SiteHeader({ activePath = "/" }: SiteHeaderProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                prefetch={item.href === "/" ? undefined : false}
                 aria-current={isCurrent ? "page" : undefined}
                 onClick={() => setOpen(false)}
                 className={`inline-flex min-h-11 items-center border-l-[3px] px-2 text-base no-underline md:min-h-[54px] md:border-b-[3px] md:border-l-0 md:px-3 ${
