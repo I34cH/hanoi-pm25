@@ -43,7 +43,7 @@ Thay đổi job trên `dev` thì thử bằng nút chạy tay, chọn nhánh `de
 
 ## Làm song song
 
-Các agent làm song song trên phần code chồng nhau thì mỗi agent một worktree:
+Làm song song nhiều việc trên phần code chồng nhau thì mỗi việc một worktree:
 
 ```sh
 git worktree add ../project_1-d1 -b d1-dac-trung dev

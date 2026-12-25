@@ -1,6 +1,6 @@
 # SPEC 07: Giao diện
 
-Giao diện mẫu: [docs/ui](../ui/). Người dùng: [PRD 02](../prd/02-nguoi-dung.md). Quyền: [PRD 03](../prd/03-phan-quyen.md).
+Người dùng: [PRD 02](../prd/02-nguoi-dung.md). Quyền: [PRD 03](../prd/03-phan-quyen.md).
 
 ## Học gì từ các trang khác
 
