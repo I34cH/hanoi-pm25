@@ -104,6 +104,15 @@ export function homeView(latest: Latest, history: HistoryDay[], minute: string):
   return { today, slots, notice: `Hôm nay chưa có dự báo mới${reason}. ${using}` };
 }
 
+/** Những ngày nằm giữa số đo cuối cùng và ngày đầu tiên được dự báo, để trục ngày của biểu đồ không bị nhảy. */
+export function missingDays(history: HistoryDay[], firstSlot: string | undefined): string[] {
+  const days: string[] = [];
+  const last = history.at(-1)?.date;
+  if (!last || !firstSlot) return days;
+  for (let date = addDays(last, 1); date < firstSlot; date = addDays(date, 1)) days.push(date);
+  return days;
+}
+
 /** Một câu về hôm qua; null khi trang chưa có dữ liệu của hôm qua. */
 export function yesterdayLine(history: HistoryDay[], today: string): string | null {
   const day = history.find((d) => d.date === addDays(today, -1));

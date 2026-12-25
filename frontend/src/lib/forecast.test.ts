@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { HistoryDay, Latest, ModelScore, Scores } from "./api.ts";
-import { accuracyLine, addDays, dayName, hanoiDate, homeView, issuedAt, levelByName, oneDayAhead, scaleMax, yesterdayLine } from "./forecast.ts";
+import { accuracyLine, addDays, dayName, hanoiDate, homeView, issuedAt, levelByName, missingDays, oneDayAhead, scaleMax, yesterdayLine } from "./forecast.ts";
 
 test("ngày Hà Nội đổi lúc 17:00 UTC", () => {
   assert.equal(hanoiDate(new Date("2026-12-24T16:59:59Z")), "2026-12-24");
@@ -79,4 +79,11 @@ test("câu về hôm qua", () => {
   assert.equal(yesterdayLine(past(24, 47.2), "2026-12-25"), "Hôm qua đo được 47 µg/m³.");
   assert.equal(yesterdayLine(past(9, null, 52), "2026-12-25"), "Hôm qua trạm không có đủ số đo.");
   assert.equal(yesterdayLine([], "2026-12-25"), null);
+});
+
+test("ngày chưa nạp số đo vẫn có chỗ trên biểu đồ", () => {
+  assert.deepEqual(missingDays(past(24, 40), "2026-12-25"), []);
+  assert.deepEqual(missingDays(past(24, 40), "2026-12-27"), ["2026-12-25", "2026-12-26"]);
+  assert.deepEqual(missingDays([], "2026-12-27"), []);
+  assert.deepEqual(missingDays(past(24, 40), undefined), []);
 });
