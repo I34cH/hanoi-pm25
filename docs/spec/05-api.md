@@ -96,3 +96,15 @@ cuối cùng" **409**.
 ```
 
 `measured` và `exceeded` là `null` khi ngày đó không có số đo hợp lệ.
+
+Chi tiết đã chốt của API tài khoản và quản trị:
+
+- Mọi phản hồi thành công có `Cache-Control: no-store`. Chưa đặt `SUPABASE_URL`, hoặc không tải được khóa công khai, thì trả 503.
+- Token đúng nhưng chưa có tài khoản (hoặc tài khoản đã xóa) trả 401. `POST /api/me` cập nhật email nếu người dùng đã đổi
+  email Google.
+- `PUT /api/me/alert` thay cả thiết lập; không gửi `early_warning` nghĩa là tắt. `history` xếp ngày mới nhất trước.
+- `users` và `audit` trả `{"total", "items"}`, 50 dòng mỗi trang. `PATCH users/{id}` nhận `role`, `locked`, ít nhất một mục;
+  không đổi gì thì không ghi nhật ký.
+- Khoảng giờ dạng `{"from", "to"}`: nửa mở `[from, to)`, đúng đầu giờ, có múi giờ, tối đa 366 ngày. `reason` dài 1 đến 200
+  ký tự, một dòng.
+- `preview` chỉ đếm giờ đang được dùng. `status` tính độ trễ trạm từ giờ đo mới nhất, kể cả giờ đang bị loại.

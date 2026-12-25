@@ -70,9 +70,11 @@ CREATE TABLE audit_log (
 ```
 
 Tự xóa tài khoản đi qua hàm `app.delete_account(uuid)` (`SECURITY DEFINER`, đặt `search_path` cố định), để API không phải
-giữ khóa quản trị của Supabase. Phải thử trên Supabase thật. Không được thì mới dùng khóa bí mật và Admin API.
+giữ khóa quản trị của Supabase. Đã chạy đúng với Supabase trên máy (2026-12-25); còn phải thử trên dự án trên mạng. Không
+được thì mới dùng khóa bí mật và Admin API.
 
-Khi test trên máy, `database/local/auth_stub.sql` tạo `auth.users(id uuid PRIMARY KEY)`. File này không chạy trên Supabase.
+Trên máy, trong CI và trong DB tạm của job hằng ngày, `database/local/auth_stub.sql` tạo `auth.users(id uuid PRIMARY KEY)`,
+chạy trước migration 002. File này không chạy trên Supabase. Sau mỗi migration thì chạy lại `database/roles.sql`.
 
 ## R3: quản trị (`003_admin.sql`)
 

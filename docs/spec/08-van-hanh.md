@@ -1,31 +1,33 @@
 # SPEC 08: Vận hành
 
-> **Nơi deploy là phương án dự kiến, chưa chốt.** Chốt ở H0, khi R1 đã chạy trọn vẹn trên máy. Trước đó job hằng ngày dùng
-> PostgreSQL tạm trong GitHub Actions: mỗi sáng nạp lại lịch sử từ nguồn và lấy dự báo cũ từ nhánh `forecast-log`.
-> Chỉ lần chạy trên `main` mới được ghi vào `forecast-log`; chạy thử trên `dev` thì không.
+> **Nơi deploy (chọn 2026-12-25):** web ở Netlify, API ở Render, DB và đăng nhập ở Supabase. Job hằng ngày trên `main` ghi vào
+> Supabase (secret `PIPELINE_DATABASE_URL`) và nhánh `forecast-log`. Chạy thử trên nhánh khác thì dùng PostgreSQL tạm trong
+> GitHub Actions, không đụng tới dữ liệu thật.
 
 | Phần | Nơi chạy | Miễn phí đến đâu (đọc ngày 2026-12-25) |
 | --- | --- | --- |
 | Lịch chạy và train | GitHub Actions, cron `17 23 * * *` (UTC) | Miễn phí cho repo công khai. Có thể trễ. Repo không hoạt động 60 ngày thì lịch tự tắt |
 | DB và đăng nhập | **Supabase**, vùng Singapore | 500 MB, 50.000 người dùng/tháng, 2 dự án. Tạm dừng khi ít hoạt động trong 7 ngày, dữ liệu vẫn giữ |
-| Web | Vercel Hobby | 100 GB băng thông |
-| API | **Vercel**, project thứ hai từ cùng repo | Hỗ trợ FastAPI, gói tối đa 500 MB. Tài liệu không ghi rõ giới hạn riêng cho Hobby |
-| API, phương án dự phòng | Render | 750 giờ/tháng, ngủ sau 15 phút, thức dậy mất khoảng 1 phút |
+| Web | **Netlify**, chỉ phát hành từ `main` | 300 điểm/tháng: mỗi lần phát hành 15 điểm, mỗi GB băng thông 20 điểm. Hết điểm thì web dừng tới tháng sau |
+| API | **Render** | 750 giờ/tháng, ngủ sau 15 phút, thức dậy mất khoảng 1 phút |
 
-**Vì sao đặt API trên Vercel:** bớt một nơi phải quản lý và tránh khoảng chờ 1 phút khi đăng nhập. Ở việc H2 deploy thử
-trước, không được thì chuyển sang Render, code không phải đổi. Next.js chuyển tiếp tối đa 120 giây nên vẫn đủ cho Render.
+**Vì sao không dùng Vercel:** tài khoản của người dùng không đăng nhập được. Netlify chạy được Next.js kèm làm mới theo nhãn, Render
+chạy được FastAPI. API ngủ không ảnh hưởng trang công khai vì trang đã dựng sẵn; nhưng [Netlify chỉ
+chờ 26 giây](https://docs.netlify.com/manage/routing/redirects/rewrites-proxies/) khi chuyển tiếp, ngắn hơn lúc Render thức dậy. Vì
+vậy trang cần đăng nhập phải tự thử lại trong khoảng 1 phút, và chỗ tải CSV phải dặn người dùng tải lại nếu lần đầu báo lỗi.
 
 **Vì sao Supabase thay cho Neon:** cùng là PostgreSQL nhưng có sẵn đăng nhập Google, nên không phải tự viết phần dễ sai nhất
 về bảo mật. Đổi lại dung lượng nhỏ hơn (500 MB so với 1 GB), vẫn thừa cho vài chục nghìn dòng mỗi năm.
 
 **Kết nối Supabase trên gói miễn phí:** kết nối trực tiếp chỉ có IPv6. GitHub Actions dùng *session pooler* (cổng 5432), API trên
-Vercel dùng *transaction pooler* (cổng 6543) và phải tắt prepared statement trong psycopg. Tên đăng nhập có dạng
+Render dùng *transaction pooler* (cổng 6543) và phải tắt prepared statement trong psycopg. Tên đăng nhập có dạng
 `pipeline.<mã dự án>`.
 
 **Tổng chi phí:** 0 đồng cho cả R1, R2, R3, vì hệ thống không gửi email.
 
 - Vì API và DB có thể ngủ, trang không gọi API lúc khách mở. Cuối job hằng ngày: gọi `/health` đến khi API thức, gọi
-  `/revalidate`, rồi mở trang một lần để dựng lại.
+  `/revalidate` (`Authorization: Bearer <REVALIDATE_SECRET>`), rồi mở từng trang công khai một lần để dựng lại.
+  Lần mở đó vẫn nhận bản cũ. API hỏng thì khách tiếp tục thấy bản gần nhất, không thấy trang lỗi.
 - Khóa bí mật đặt trong GitHub Secrets và biến môi trường của nơi deploy, không nằm trong code hay log.
 - Quyền của từng tài khoản DB: [SPEC 03](03-database.md).
 - Biến môi trường thêm:

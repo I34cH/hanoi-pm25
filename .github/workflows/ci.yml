@@ -43,6 +43,35 @@ jobs:
       - run: pip install --require-hashes -r requirements-pipeline.txt
       - run: python -m pytest -q
 
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      API_URL: http://127.0.0.1:8001
+      NEXT_TELEMETRY_DISABLED: "1"
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm test
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: Build rồi thử trang thật với API giả
+        run: |
+          node fake-api.mjs &
+          npm run build
+          npm run check
+
   security:
     runs-on: ubuntu-latest
     timeout-minutes: 10

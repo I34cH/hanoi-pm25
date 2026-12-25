@@ -24,7 +24,7 @@ dist/
 /.claude/
 /AGENTS.md
 /CLAUDE.md
-/CLAUDE.local.md
+*.local.md
 /docs/tasks/
 /docs/ui/
 .taste-skill/

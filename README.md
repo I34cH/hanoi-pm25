@@ -24,9 +24,9 @@ hanoi-pm25/
 ├── .env.example          # mẫu; .env thật không commit
 ├── compose.yaml          # PostgreSQL chạy local
 ├── backend/
-│   ├── app/              # ingest, forecast, api
+│   ├── app/              # ingest, forecast, api, accounts, admin
 │   └── tests/
-├── database/migrations/  # schema bằng SQL thuần
+├── database/             # schema, quyền bằng SQL thuần
 ├── frontend/src/         # giao diện Next.js
 ├── notebooks/            # khám phá dữ liệu; không chứa code chạy thật
 └── docs/                 # prd (làm gì), spec (làm thế nào)
@@ -36,13 +36,13 @@ hanoi-pm25/
 
 | Phần | Công nghệ |
 | --- | --- |
-| Ngôn ngữ | Python 3.13, Node.js >= 20.9 |
+| Ngôn ngữ | Python 3.13, Node.js >= 22.18 |
 | Dữ liệu, mô hình | pandas, requests, scikit-learn |
 | Database | PostgreSQL 16 (Docker Compose), psycopg 3, SQL thuần |
 | Backend, frontend | FastAPI, Uvicorn; Next.js, TypeScript, Tailwind CSS |
 | Đăng nhập (R2) | Supabase Auth, chỉ Google |
 | Chạy tự động, kiểm thử | GitHub Actions, pytest |
-| Deploy (dự kiến) | Vercel, Supabase |
+| Deploy (dự kiến) | Netlify (web), Render (API), Supabase (database, đăng nhập) |
 
 ## Cài đặt
 
@@ -56,10 +56,21 @@ Lệnh viết cho Git Bash trên Windows, chạy ở gốc dự án.
    python -m venv .venv
    .venv/Scripts/python -m pip install -r backend/requirements-pipeline.txt
    ```
-4. Chạy migration (một lần), bằng lệnh ở đầu [001_init.sql](database/migrations/001_init.sql).
+4. Tạo bảng và quyền (một lần):
+   ```sh
+   docker compose exec db sh -c 'for f in /database/local/auth_stub.sql /database/migrations/*.sql /database/roles.sql; do
+     psql -U $POSTGRES_USER -d $POSTGRES_DB -v ON_ERROR_STOP=1 -f $f || exit 1; done'
+   ```
 5. Nạp lịch sử và chạy test:
    ```sh
    cd backend
    ../.venv/Scripts/python -m app.ingest --backfill
    ../.venv/Scripts/python -m pytest -q
+   ```
+6. Chạy web (cần Node.js 22.18 trở lên). `fake-api.mjs` trả số liệu bịa để làm giao diện; muốn xem số thật thì chạy
+   `uvicorn app.main:app` trong `backend/` và đổi `API_URL` sang cổng 8000:
+   ```sh
+   cd frontend && npm ci
+   node fake-api.mjs &
+   API_URL=http://127.0.0.1:8001 npm run dev
    ```

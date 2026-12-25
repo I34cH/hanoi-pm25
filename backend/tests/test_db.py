@@ -9,11 +9,13 @@ from app import config, db
 H = datetime(2026, 1, 1, tzinfo=timezone.utc)
 
 
-def test_four_tables_in_app_schema_only(conn):
+def test_tables_in_app_schema_only(conn):
     tables = conn.execute(
         "SELECT schemaname, tablename FROM pg_tables WHERE schemaname IN ('app', 'public') ORDER BY 2"
     ).fetchall()
-    assert tables == [("app", t) for t in ("forecasts", "measurement_exclusions", "measurements", "weather_forecasts")]
+    assert tables == [("app", t) for t in (
+        "alert_settings", "audit_log", "forecasts", "measurement_exclusions", "measurements", "pipeline_runs",
+        "users", "weather_forecasts")]
 
 
 @pytest.mark.parametrize("statement", [
@@ -79,3 +81,10 @@ def test_missing_variable_is_named(monkeypatch, tmp_path):
 def test_fixture_refuses_a_database_it_must_not_drop(params):
     with pytest.raises(RuntimeError):
         test_params(params)
+
+
+def test_connect_never_prepares_statements(conn):
+    with db.connect() as c:
+        for _ in range(8):  # psycopg mặc định prepare sau 5 lần
+            c.execute("SELECT %s::int", (1,))
+        assert c.execute("SELECT count(*) FROM pg_prepared_statements").fetchone()[0] == 0
