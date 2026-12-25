@@ -11,6 +11,10 @@
 | Web | **Netlify**, chỉ phát hành từ `main` | 300 điểm/tháng: mỗi lần phát hành 15 điểm, mỗi GB băng thông 20 điểm. Hết điểm thì web dừng tới tháng sau |
 | API | **Render** | 750 giờ/tháng, ngủ sau 15 phút, thức dậy mất khoảng 1 phút |
 
+**Địa chỉ:** web https://hanoi-pm25.netlify.app, API https://hanoi-pm25-api.onrender.com. Render tự phát hành khi `main` đổi. Netlify
+chưa nối với GitHub nên mỗi lần web đổi phải đưa lên bằng tay từ bản sạch của thẻ phát hành (`git archive`), không đưa từ thư mục
+làm việc vì ở đó có file `.env`. Số liệu mới mỗi sáng không cần phát hành lại, chỉ cần `/revalidate`.
+
 **Vì sao không dùng Vercel:** tài khoản của người dùng không đăng nhập được. Netlify chạy được Next.js kèm làm mới theo nhãn, Render
 chạy được FastAPI. API ngủ không ảnh hưởng trang công khai vì trang đã dựng sẵn; nhưng [Netlify chỉ
 chờ 26 giây](https://docs.netlify.com/manage/routing/redirects/rewrites-proxies/) khi chuyển tiếp, ngắn hơn lúc Render thức dậy. Vì

@@ -10,6 +10,10 @@
   NODE_VERSION = "22"
   NEXT_TELEMETRY_DISABLED = "1"
 
+# Project tạo qua API không tự nhận Next.js: thiếu dòng này thì Netlify chỉ đăng thư mục .next và mọi trang đều 404.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
 # Mỗi lần dựng tốn điểm miễn phí: không dựng bản xem thử cho Pull Request (mã 0 là bỏ qua).
 [context.deploy-preview]
   ignore = "exit 0"
