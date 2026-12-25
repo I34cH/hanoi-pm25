@@ -50,7 +50,7 @@ jobs:
 
       - name: Tạo bảng và quyền
         run: |
-          for f in ../database/migrations/*.sql ../database/roles.sql; do
+          for f in ../database/local/auth_stub.sql ../database/migrations/*.sql ../database/roles.sql; do
             psql "$OWNER_URL" -q -v ON_ERROR_STOP=1 -f "$f"
           done
           psql "$OWNER_URL" -q -c "ALTER ROLE pipeline PASSWORD 'only-inside-this-job'"

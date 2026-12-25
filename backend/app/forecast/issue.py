@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
+from app.admin import runs
 from app.config import HANOI, STATION
 from app.db import connect
 from app.forecast.backtest import RESULT_FILE
@@ -30,7 +31,9 @@ def _save(conn, today: pd.Timestamp, model: str, rows: list[tuple]) -> None:
     conn.commit()  # lỗi ở bước sau không được làm mất dự báo đã ghi
 
 
-def issue(conn, now: datetime) -> int:
+def issue(conn, now: datetime, notes: list[str] | None = None) -> int:
+    """Trả 0 nếu đủ ridge cho cả ba mốc, 3 nếu thiếu. Lý do thiếu được thêm vào notes."""
+    notes = [] if notes is None else notes
     past = json.loads(RESULT_FILE.read_text(encoding="utf-8"))
     if past["sensor_id"] != STATION.sensor_id:
         sys.exit("backtest.json là của trạm khác. Chạy lại python -m app.forecast.backtest")
@@ -40,7 +43,8 @@ def issue(conn, now: datetime) -> int:
     daily = daily_mean(hourly)
 
     if today - DAY not in daily.index:
-        print(f"Không phát hành ridge và persistence: ngày {(today - DAY).date()} có dưới 18 giờ số đo hợp lệ")
+        notes.append(f"Không phát hành ridge và persistence: ngày {(today - DAY).date()} có dưới 18 giờ số đo hợp lệ")
+        print(notes[-1])
     else:
         yesterday = float(daily[today - DAY])
         _save(conn, today, "persistence", [(today + (h - 1) * DAY, yesterday, None, None) for h in HORIZONS])
@@ -49,7 +53,8 @@ def issue(conn, now: datetime) -> int:
             X = build(hourly, weather, h, pd.date_range(daily.index[0] + DAY, today))
             target = today + (h - 1) * DAY
             if today not in X.index:
-                print(f"Không phát hành ridge cho {target.date()}: thiếu dự báo thời tiết")
+                notes.append(f"Không phát hành ridge cho {target.date()}: thiếu dự báo thời tiết")
+                print(notes[-1])
                 continue
             pm25 = float(predict(train(X, daily, h, before=today), X.loc[[today]])[0])
             quantiles = past["horizons"][str(h)]
@@ -78,8 +83,10 @@ def issue(conn, now: datetime) -> int:
 
 def main() -> None:
     argparse.ArgumentParser(prog="python -m app.forecast.issue").parse_args()
-    with connect() as conn:
-        code = issue(conn, datetime.now(timezone.utc))
+    with runs.record("forecast") as run, connect() as conn:
+        notes = []
+        code = issue(conn, datetime.now(timezone.utc), notes)
+        run.ok, run.message = code == 0, "; ".join(notes) or None
     sys.exit(code)
 
 

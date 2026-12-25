@@ -113,7 +113,9 @@ def test_command_takes_no_date_and_returns_the_code(conn, monkeypatch):
     assert e.value.code == 2
     monkeypatch.setattr("sys.argv", ["issue"])
     monkeypatch.setattr(cli, "connect", lambda: nullcontext(conn))
-    monkeypatch.setattr(cli, "issue", lambda conn, now: 3)
+    monkeypatch.setattr(cli, "issue", lambda conn, now, notes: notes.append("thiếu số đo") or 3)
     with pytest.raises(SystemExit) as e:
         cli.main()
     assert e.value.code == 3
+    assert conn.execute("SELECT step, ok, message FROM app.pipeline_runs").fetchall() == [
+        ("forecast", False, "thiếu số đo")]

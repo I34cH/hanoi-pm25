@@ -5,6 +5,7 @@ import argparse
 import sys
 from datetime import date, datetime, time, timedelta, timezone
 
+from app.admin import runs
 from app.config import HANOI, STATION
 from app.db import connect
 from app.ingest import filters, open_meteo, openaq
@@ -50,7 +51,7 @@ def main() -> None:
     parser.add_argument("--backfill", action="store_true", help="nạp toàn bộ lịch sử")
     args = parser.parse_args()
     try:
-        with connect() as conn:
+        with runs.record("ingest"), connect() as conn:
             ingest(conn, datetime.now(timezone.utc), args.backfill)
     except SourceError as e:
         sys.exit(f"Không lấy được dữ liệu từ {e}")
