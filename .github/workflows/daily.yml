@@ -127,7 +127,7 @@ jobs:
     needs: forecast
     if: github.ref == 'refs/heads/main' && vars.WEB_URL != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 25
     permissions: {}
     steps:
       - name: Đợi API thức rồi làm mới web
@@ -136,7 +136,8 @@ jobs:
           WEB_URL: ${{ vars.WEB_URL }}
           REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
         run: |
-          curl -sSf --retry 15 --retry-all-errors --retry-delay 10 --max-time 30 "$API_URL/health"
+          # Sáng 26/12/2026 Render trả 502 hơn 2 phút mà chưa khởi động API, nên chờ tới khoảng 15 phút.
+          curl -sSf --retry 60 --retry-all-errors --retry-delay 15 --retry-max-time 900 --max-time 60 "$API_URL/health"
           curl -sSf --max-time 60 -X POST -H "Authorization: Bearer $REVALIDATE_SECRET" "$WEB_URL/revalidate"
           # Lần mở đầu nhận bản cũ và kích hoạt dựng lại, lần sau mới là bản mới.
           for turn in 1 2; do
