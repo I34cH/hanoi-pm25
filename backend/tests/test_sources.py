@@ -79,7 +79,7 @@ def test_wrong_key_is_not_retried(replies):
 
 def test_weather_keeps_each_lead_day_apart(replies):
     hourly = {"time": ["2026-01-01T00:00", "2026-01-01T01:00"]}
-    for n in (1, 2, 3):
+    for n in (1, 2, 3, 4):
         for i, v in enumerate(open_meteo.VARIABLES):
             hourly[f"{v}_previous_day{n}"] = [n * 100 + i, None]
     hourly["temperature_2m_previous_day2"][1] = 9
@@ -90,6 +90,7 @@ def test_weather_keeps_each_lead_day_apart(replies):
         (T0, 2, 200, 201, 202, 203, 204, 205),
         (T0.replace(hour=1), 2, 9, None, None, None, None, None),  # rỗng vẫn là rỗng, không thành 0
         (T0, 3, 300, 301, 302, 303, 304, 305),
+        (T0, 4, 400, 401, 402, 403, 404, 405),
     ]
 
 

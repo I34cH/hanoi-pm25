@@ -20,7 +20,7 @@ def test_tables_in_app_schema_only(conn):
 
 @pytest.mark.parametrize("statement", [
     "INSERT INTO app.measurements VALUES (1, now(), -1)",
-    "INSERT INTO app.weather_forecasts (valid_utc, lead_day) VALUES (now(), 4)",
+    "INSERT INTO app.weather_forecasts (valid_utc, lead_day) VALUES (now(), 5)",
     "INSERT INTO app.forecasts (issued_on, target_date, sensor_id, model, pm25) VALUES (now(), now(), 1, 'la', 1)",
     "INSERT INTO app.measurement_exclusions (sensor_id, hour_utc, reason, source) VALUES (1, now(), ' ', 'auto')",
     "INSERT INTO app.measurement_exclusions (sensor_id, hour_utc, reason, source) VALUES (1, now(), 'x', 'la')",

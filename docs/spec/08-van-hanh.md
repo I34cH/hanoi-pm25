@@ -11,9 +11,8 @@
 | Web | **Netlify**, chỉ phát hành từ `main` | 300 điểm/tháng: mỗi lần phát hành 15 điểm, mỗi GB băng thông 20 điểm. Hết điểm thì web dừng tới tháng sau |
 | API | **Render** | 750 giờ/tháng, ngủ sau 15 phút, thức dậy mất khoảng 1 phút |
 
-**Địa chỉ:** web https://hanoi-pm25.netlify.app, API https://hanoi-pm25-api.onrender.com. Render tự phát hành khi `main` đổi. Netlify
-chưa nối với GitHub nên mỗi lần web đổi phải đưa lên bằng tay từ bản sạch của thẻ phát hành (`git archive`), không đưa từ thư mục
-làm việc vì ở đó có file `.env`. Số liệu mới mỗi sáng không cần phát hành lại, chỉ cần `/revalidate`.
+**Địa chỉ:** web https://hanoi-pm25.netlify.app, API https://hanoi-pm25-api.onrender.com. Render và Netlify
+đều tự phát hành khi `main` đổi. Số liệu mới mỗi sáng không cần phát hành lại, chỉ cần `/revalidate`.
 
 **Vì sao không dùng Vercel:** tài khoản của người dùng không đăng nhập được. Netlify chạy được Next.js kèm làm mới theo nhãn, Render
 chạy được FastAPI. API ngủ không ảnh hưởng trang công khai vì trang đã dựng sẵn; nhưng [Netlify chỉ
@@ -50,7 +49,11 @@ Render dùng *transaction pooler* (cổng 6543) và phải tắt prepared statem
 
 ## Thứ tự và lỗi trong job hằng ngày
 
+Lần 06:17 nạp toàn bộ lịch sử và phát hành dự báo. Từ 08:17 đến 22:17, mỗi 2 giờ nạp lại 7 ngày gần nhất để trang có số đo của hôm nay.
+Dự báo đã phát hành không đổi; nếu lần 06:17 bị GitHub trễ hay hỏng thì lần sau phát hành bù trong cùng ngày. Sáng 26/12/2026 lần
+06:17 chạy lúc 10:07.
+
 `ingest` → `forecast` → ghi `forecast-log` → `refresh`.
 - `ingest` lỗi thì dừng, job báo đỏ.
-- `forecast` thoát mã 3 thì job báo đỏ để GitHub gửi thư cho bạn, nhưng `refresh` vẫn chạy.
+- `forecast` thoát mã 3 ở lần 06:17 thì job báo đỏ để GitHub gửi thư cho bạn, nhưng `refresh` vẫn chạy.
 - Ghi `forecast-log` lỗi thì báo đỏ, không chặn `refresh`. Lần sau ghi bù những dòng còn thiếu.

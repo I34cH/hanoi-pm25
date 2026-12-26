@@ -4,7 +4,7 @@
 
 ## Khách (R1)
 
-**US1: Xem dự báo.** Là người dân, tôi mở trang và thấy dự báo 3 ngày kèm mức chất lượng không khí.
+**US1: Xem dự báo.** Là người dân, tôi mở trang và thấy số đo hôm nay cùng dự báo 3 ngày tới kèm mức chất lượng không khí.
 - Mỗi ngày có nồng độ, khoảng dự báo, mức bằng chữ và màu.
 - Dự báo mới nhất không phải của hôm nay thì trang báo rõ dữ liệu cũ và ghi ngày phát hành.
 - Ngày có khả năng vượt mức Trung bình được ghi rõ, kể cả khi con số chính chưa vượt.

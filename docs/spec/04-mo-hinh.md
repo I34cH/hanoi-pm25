@@ -6,18 +6,20 @@ Mỗi horizon h một mô hình `StandardScaler` + `RidgeCV`, học trên log(PM
 
 | Nhóm | Đặc trưng |
 | --- | --- |
-| Số đo | trung bình ngày T-1 và T-2, trung bình 7 ngày đến T-1, trung bình 18-24h ngày T-1 |
+| Số đo | trung bình ngày T-1 và T-2, trung bình 7 ngày đến T-1, trung bình 18-24h ngày T-1, trung bình 0-4h ngày T. Tất cả lấy log |
 | Thời tiết ngày đích | trung bình nhiệt độ, độ ẩm, gió, mưa, áp suất; gió yếu nhất; biên độ nhiệt; hướng gió (u, v) |
 | Mùa | sin và cos của ngày trong năm |
 
-- **Baseline:** `persistence` lấy trung bình ngày T-1 cho cả 3 horizon.
+- **Baseline:** `persistence` lấy trung bình ngày T-1 cho mọi horizon.
 - **Backtest:** bắt đầu từ 2026-03, mỗi tháng huấn luyện lại bằng dữ liệu có trước tháng đó, rồi dự báo tháng đó.
   Tháng tính theo **ngày phát hành**, để mọi số đo dùng khi học đều đã có vào lúc phát hành.
 - **Khoảng 80%:** phân vị 10% và 90% của sai số log trong backtest, tính riêng từng horizon.
-- **Vì sao Ridge:** thử sơ bộ, gradient boosting hơn ở hôm nay (6,41 so với 6,72) nhưng kém ở ngày mai và
-  ngày kia. Ridge đơn giản và dễ giải thích hơn.
+- **Vì sao Ridge:** thử ngày 2026-12-26 trên cùng backtest, gradient boosting và cây ngẫu nhiên bỏ sót gần hết ngày trên
+  50 µg/m³ trong tháng 3-9 và không hơn về MAE ở ngày mai, ngày kia. Ridge nhẹ và dễ giải thích hơn.
+- **Số đo rạng sáng (thêm 2026-12-26):** MAE hôm nay giảm từ 6,64 xuống 5,44 (chênh -1,20, khoảng 95% từ -1,70 đến -0,56). Ba ngày
+  tới gần như không đổi, chênh lệch nằm trong sai số ngẫu nhiên. Điểm yếu còn lại: vẫn bỏ sót nhiều ngày trên 50 µg/m³.
 
-**Máy cần gì:** chỉ CPU. Đo trên máy của bạn (Ryzen 7 6800HS): huấn luyện cả 3 mô hình Ridge mất khoảng
+**Máy cần gì:** chỉ CPU. Đo trên máy của bạn (Ryzen 7 6800HS): huấn luyện 3 mô hình Ridge mất khoảng
 6 mili giây với 520 ngày dữ liệu. Gradient boosting khoảng 0,5 giây. Không cần GPU hay Colab.
 
 ## Khi thiếu dữ liệu đầu vào
@@ -29,6 +31,7 @@ Backtest và chạy thật dùng **cùng một hàm**, nên xử lý giống nha
 | Ngày T-1 không hợp lệ | Không phát hành `ridge` và `persistence` (FR7) |
 | Ngày T-2 không hợp lệ | Dùng giá trị ngày T-1 |
 | Dưới 4 trong 6 giờ của khoảng 18-24h | Dùng trung bình ngày T-1 |
+| Dưới 3 trong 4 giờ của khoảng 0-4h ngày T | Dùng giá trị của khoảng 18-24h |
 | Trung bình 7 ngày có dưới 4 ngày hợp lệ | Dùng giá trị ngày T-1 |
 | Thời tiết ngày đích thiếu giờ | Không phát hành `ridge` cho mốc đó, các mốc khác vẫn phát hành |
 | PM2.5 dưới 1 µg/m³ | Lấy bằng 1 trước khi tính log |
@@ -41,13 +44,13 @@ thiếu CAMS thì vẫn là 0, kèm cảnh báo trong log.
 - Số chính và cảnh báo luôn lấy từ `ridge`. Sáng nào không có `ridge` thì trang giữ bản gần nhất và báo cũ.
 - Chỉ `ridge` có khoảng 80%.
 - CAMS không có trong backtest vì không có dự báo cũ đúng lúc phát hành. So sánh cả ba loại chỉ có ở phần chạy thật.
-- SC3 tính trên 30 ngày chạy thật đầu tiên, gộp cả ba mốc. Không báo độ phủ trong backtest, vì khoảng dự báo được
+- SC3 tính trên 30 ngày chạy thật đầu tiên, gộp mọi mốc. Không báo độ phủ trong backtest, vì khoảng dự báo được
   tính từ chính sai số đó.
 
 ## Yêu cầu
 
 - **FR5** Ngày hợp lệ khi có ít nhất 18 giờ số đo. Trung bình ngày chỉ tính cho ngày hợp lệ.
-- **FR6** Mỗi ngày phát hành cả `ridge`, `persistence` và `cams` cho 3 horizon. Thiếu CAMS thì vẫn phát
+- **FR6** Mỗi ngày phát hành cả `ridge`, `persistence` và `cams` cho 4 horizon. Thiếu CAMS thì vẫn phát
   hành hai loại kia.
 - **FR7** Ngày T-1 không hợp lệ thì không phát hành `ridge` và `persistence`, in rõ lý do vào log.
 - **FR8** Chỉ phát hành cho ngày hiện tại, không có tùy chọn phát hành bù.

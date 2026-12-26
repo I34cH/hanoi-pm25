@@ -1,6 +1,6 @@
 from datetime import date, datetime, timezone
 
-from app.config import Station
+from app.config import HORIZONS, Station
 from app.ingest.http import get_json
 
 # Thứ tự này trùng với thứ tự cột trong app.weather_forecasts.
@@ -12,7 +12,6 @@ VARIABLES = [
     "precipitation",
     "surface_pressure",
 ]
-LEAD_DAYS = (1, 2, 3)
 
 
 def _hourly(source: str, url: str, station: Station, start: date, end: date, variables: list[str]) -> dict:
@@ -28,10 +27,10 @@ def weather(station: Station, start: date, end: date) -> list[tuple]:
     """(giờ UTC, lead_day, 6 biến). previous_dayN là giá trị được dự báo trước giờ đó N ngày."""
     data = _hourly(
         "Open-Meteo thời tiết", "https://previous-runs-api.open-meteo.com/v1/forecast", station, start, end,
-        [f"{v}_previous_day{n}" for n in LEAD_DAYS for v in VARIABLES],
+        [f"{v}_previous_day{n}" for n in HORIZONS for v in VARIABLES],
     )
     rows = []
-    for n in LEAD_DAYS:
+    for n in HORIZONS:
         for hour, *values in zip(data["time"], *(data[f"{v}_previous_day{n}"] for v in VARIABLES)):
             if any(v is not None for v in values):
                 rows.append((hour, n, *values))
