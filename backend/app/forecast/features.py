@@ -1,19 +1,23 @@
 """Đặc trưng của mô hình. Backtest và chạy thật dùng chung các hàm ở đây.
 
-T là ngày phát hành (giờ Hà Nội), số đo chỉ dùng đến hết T-1. Horizon h dự báo cho ngày T+h-1
-và chỉ đọc thời tiết có lead_day = h.
+T là ngày phát hành (giờ Hà Nội), số đo chỉ dùng đến 04:00 sáng ngày T: trạm chậm khoảng 2 giờ và job chạy
+sớm nhất lúc 06:17. Horizon h dự báo cho ngày T+h-1 và chỉ đọc thời tiết có lead_day = h.
 """
 
 import numpy as np
 import pandas as pd
 
-from app.config import HANOI, STATION
+from app.config import HANOI, HORIZONS, STATION
 from app.db import usable_measurements
 
 MIN_HOURS = 18
-HORIZONS = (1, 2, 3)
+NIGHT_HOURS = 4  # 00:00 đến 03:59 ngày T
 WEATHER = ["temperature", "humidity", "wind_speed", "wind_direction", "precipitation", "pressure"]
 DAY = pd.Timedelta(days=1)
+
+
+def log_pm(values):
+    return np.log(np.maximum(values, 1.0))
 
 
 def _hanoi_index(times) -> pd.DatetimeIndex:
@@ -47,6 +51,10 @@ def _measured(hourly: pd.Series, issue_days: pd.DatetimeIndex) -> pd.DataFrame:
     evening = evening.groupby(evening.index.normalize()).agg(["mean", "count"])
     evening = evening["mean"][evening["count"] >= 4]
 
+    night = hourly[hourly.index.hour < NIGHT_HOURS]
+    night = night.groupby(night.index.normalize()).agg(["mean", "count"])
+    night = night["mean"][night["count"] >= NIGHT_HOURS - 1]
+
     yesterday = daily.reindex(issue_days - DAY).to_numpy()
     week = pd.DataFrame({n: daily.reindex(issue_days - n * DAY).to_numpy() for n in range(1, 8)})
     out = pd.DataFrame(
@@ -60,7 +68,9 @@ def _measured(hourly: pd.Series, issue_days: pd.DatetimeIndex) -> pd.DataFrame:
     )
     # Thiếu T-1 thì bỏ cả ngày; thiếu các số còn lại thì dùng tạm T-1.
     out = out.dropna(subset="pm_1")
-    return out.apply(lambda col: col.fillna(out["pm_1"]))
+    out = out.apply(lambda col: col.fillna(out["pm_1"]))
+    out["pm_night"] = night.reindex(out.index).fillna(out["pm_evening"])
+    return log_pm(out)
 
 
 def _weather(weather: pd.DataFrame, horizon: int) -> pd.DataFrame:

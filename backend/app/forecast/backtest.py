@@ -7,10 +7,10 @@ import numpy as np
 import pandas as pd
 
 from app.api.aqi import exceeds
-from app.config import STATION
+from app.config import HORIZONS, STATION
 from app.db import connect
-from app.forecast.features import DAY, HORIZONS, build, daily_mean, load
-from app.forecast.model import log_pm, predict, train
+from app.forecast.features import DAY, build, daily_mean, load, log_pm
+from app.forecast.model import predict, train
 
 FIRST_MONTH = pd.Timestamp("2026-03-01")
 RESULT_FILE = Path(__file__).with_name("backtest.json")
@@ -43,7 +43,8 @@ def run_horizon(hourly: pd.Series, weather: pd.DataFrame, horizon: int) -> pd.Da
             ridge = predict(train(X, daily, horizon, before=month), test)
             targets = test.index + (horizon - 1) * DAY
             parts.append(pd.DataFrame(
-                {"measured": daily.reindex(targets).to_numpy(), "ridge": ridge, "persistence": test["pm_1"].to_numpy()},
+                {"measured": daily.reindex(targets).to_numpy(), "ridge": ridge,
+                 "persistence": daily.reindex(test.index - DAY).to_numpy()},
                 index=targets,
             ))
     return pd.concat(parts).dropna()

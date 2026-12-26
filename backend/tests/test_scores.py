@@ -24,7 +24,7 @@ def live(client):
 def test_empty_database(client):
     body = client.get("/api/scores").json()
     assert body["live"]["from"] is None and body["excluded"] == []
-    for h in ("1", "2", "3"):
+    for h in ("1", "2", "3", "4"):
         assert body["live"]["horizons"][h]["days"] == 0
         assert body["live"]["horizons"][h]["models"]["ridge"] == {
             "mae": None, "bias": None, "over50_hit": 0, "over50_missed": 0, "over50_false": 0,
@@ -68,7 +68,7 @@ def test_horizons_are_scored_on_the_target_day(client, conn):
     measure(conn, ago(1))
     issue(conn, ago(3), horizon=3)
     result = live(client)
-    assert [result["horizons"][h]["days"] for h in "123"] == [0, 0, 1]
+    assert [result["horizons"][h]["days"] for h in "1234"] == [0, 0, 1, 0]
 
 
 def test_excluded_hours_inside_the_live_period_only(client, conn):
