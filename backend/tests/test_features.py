@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 
+import numpy as np
 import pandas as pd
 import pytest
 from synthetic import hourly_pm, weather
@@ -19,15 +20,16 @@ def without(hourly, start, end):
     return hourly[(hourly.index < start) | (hourly.index >= end)]
 
 
-@pytest.mark.parametrize("horizon", [1, 2, 3])
-def test_measurements_from_day_t_onwards_change_nothing(horizon):
+@pytest.mark.parametrize("horizon", [1, 2, 3, 4])
+def test_measurements_from_4am_of_day_t_onwards_change_nothing(horizon):
     changed = PM.copy()
-    changed[changed.index >= T] = 999.0
+    cut = T + pd.Timedelta(hours=4)
+    changed[changed.index >= cut] = 999.0
     pd.testing.assert_frame_equal(row(horizon=horizon), row(changed, horizon=horizon))
-    pd.testing.assert_frame_equal(row(horizon=horizon), row(PM[PM.index < T], horizon=horizon))
+    pd.testing.assert_frame_equal(row(horizon=horizon), row(PM[PM.index < cut], horizon=horizon))
 
 
-@pytest.mark.parametrize("horizon", [1, 2, 3])
+@pytest.mark.parametrize("horizon", [1, 2, 3, 4])
 def test_horizon_reads_only_its_own_lead_day_and_target_day(horizon):
     changed = W.copy()
     target = T + pd.Timedelta(days=horizon - 1)
@@ -39,11 +41,12 @@ def test_horizon_reads_only_its_own_lead_day_and_target_day(horizon):
 
 
 def test_values_come_from_the_right_days():
-    r = row().iloc[0]
+    r = np.exp(row().iloc[0][["pm_1", "pm_2", "pm_7d", "pm_evening", "pm_night"]])
     assert r["pm_1"] == pytest.approx(PM["2026-01-31"].mean())
     assert r["pm_2"] == pytest.approx(PM["2026-01-30"].mean())
     assert r["pm_7d"] == pytest.approx(PM["2026-01-25":"2026-01-31"].groupby(lambda t: t.date()).mean().mean())
     assert r["pm_evening"] == pytest.approx(PM["2026-01-31 18:00":"2026-01-31 23:00"].mean())
+    assert r["pm_night"] == pytest.approx(PM["2026-02-01 00:00":"2026-02-01 03:00"].mean())
 
 
 def test_fallbacks_use_yesterday():
@@ -56,7 +59,9 @@ def test_fallbacks_use_yesterday():
     three_evening_hours = row(without(PM, "2026-01-31 18:00", "2026-01-31 21:00")).iloc[0]
     assert three_evening_hours["pm_evening"] == three_evening_hours["pm_1"]
     four_evening_hours = row(without(PM, "2026-01-31 18:00", "2026-01-31 20:00")).iloc[0]
-    assert four_evening_hours["pm_evening"] == pytest.approx(PM["2026-01-31 20:00":"2026-01-31 23:00"].mean())
+    assert four_evening_hours["pm_evening"] == pytest.approx(np.log(PM["2026-01-31 20:00":"2026-01-31 23:00"].mean()))
+    two_night_hours = row(without(PM, "2026-02-01 00:00", "2026-02-01 02:00")).iloc[0]
+    assert two_night_hours["pm_night"] == two_night_hours["pm_evening"]
 
 
 def test_no_row_when_yesterday_is_invalid():

@@ -17,7 +17,7 @@ Một trạm (Công viên Nhân Chính - Khuất Duy Tiến), dự báo theo ng�
 
 | Mã | Mục tiêu |
 | --- | --- |
-| SC1 | Trên dữ liệu quá khứ, MAE thấp hơn cách đoán "giống hôm qua" ít nhất 10% ở cả 3 mốc ngày |
+| SC1 | Trên dữ liệu quá khứ, MAE thấp hơn cách đoán "giống hôm qua" ít nhất 10% ở mọi mốc ngày |
 | SC2 | Trong 30 ngày chạy thật đầu tiên, phát hành được ít nhất 27 ngày |
 | SC3 | Khoảng dự báo 80% chứa số đo thật trong 70-90% số ngày |
 | SC4 | Trang vẫn hiện bản gần nhất khi API ngừng |

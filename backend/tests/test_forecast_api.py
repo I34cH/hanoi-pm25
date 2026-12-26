@@ -16,16 +16,26 @@ def test_latest_404_when_empty(client):
 
 
 def test_latest_shape(client, conn):
-    for horizon in (1, 2, 3):
+    for horizon in (1, 2, 3, 4):
         forecast(conn, TODAY, horizon, pm25=46.2, lo80=34.0, hi80=61.5, created_at=at(TODAY, 6, 21))
     body = client.get("/api/forecast/latest").json()
     assert body["issued_on"] == TODAY.isoformat() and body["station"] == STATION.name
     assert body["created_at"] == f"{YESTERDAY}T23:21:00Z"
-    assert [d["horizon"] for d in body["days"]] == [1, 2, 3]
+    assert [d["horizon"] for d in body["days"]] == [1, 2, 3, 4]
     assert body["days"][1] == {
         "date": (TODAY + timedelta(days=1)).isoformat(), "horizon": 2, "pm25": 46.2, "lo80": 34.0, "hi80": 61.5,
         "aqi": 92, "level": "Trung bình", "may_exceed_50": True,
     }
+
+
+def test_latest_has_what_was_measured_today(client, conn):
+    forecast(conn, TODAY)
+    assert client.get("/api/forecast/latest").json()["today"] is None
+    measure(conn, YESTERDAY, 90.0)
+    measure(conn, TODAY, 30.0, hours=5)
+    exclude(conn, TODAY, 4)
+    assert client.get("/api/forecast/latest").json()["today"] == {
+        "date": TODAY.isoformat(), "measured": 30.0, "hours": 4, "until": 4, "aqi": 60, "level": "Trung bình"}
 
 
 @pytest.mark.parametrize("hi80, expected", [(50.2, False), (50.4, True)])
@@ -85,12 +95,13 @@ def test_history_shape_and_missing_data(client, conn):
             "1": {"ridge": 49.0, "lo80": 36.2, "hi80": 65.8, "persistence": 55.3, "cams": None},
             "2": {"ridge": None, "lo80": None, "hi80": None, "persistence": None, "cams": 68.0},
             "3": None,
+            "4": None,
         },
     }
     assert days[1]["measured"] is None and days[1]["valid_hours"] == 17
     assert days[0] == {  # trạm mất cả ngày
         "date": (before - timedelta(days=1)).isoformat(), "measured": None, "valid_hours": 0,
-        "excluded_hours": 0, "forecasts": {"1": None, "2": None, "3": None},
+        "excluded_hours": 0, "forecasts": {"1": None, "2": None, "3": None, "4": None},
     }
 
 

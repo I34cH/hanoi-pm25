@@ -20,6 +20,7 @@ Mọi đường dẫn đi qua Next.js dưới `/api`. Lỗi trả `{"detail": ".
   "issued_on": "2027-01-10",
   "created_at": "2027-01-09T23:21:04Z",
   "station": "Công viên Nhân Chính - Khuất Duy Tiến",
+  "today": {"date": "2027-01-10", "measured": 41.3, "hours": 14, "until": 14, "aqi": 83, "level": "Trung bình"},
   "days": [
     {"date": "2027-01-10", "horizon": 1, "pm25": 46.2, "lo80": 34.0, "hi80": 61.5,
      "aqi": 92, "level": "Trung bình", "may_exceed_50": true}
@@ -27,13 +28,16 @@ Mọi đường dẫn đi qua Next.js dưới `/api`. Lỗi trả `{"detail": ".
 }
 ```
 
-`GET /api/history?days=30`: mỗi ngày một dòng, đủ cả ba mốc, không có thì `null`:
+`today` là trung bình những giờ đã đo của hôm nay (giờ Hà Nội), tính tới `until` giờ; `null` khi chưa có giờ nào. AQI ở đây tính từ trung bình
+chưa đủ ngày, nên trang phải ghi rõ "tới mấy giờ". `days` có bốn mốc: hôm nay và ba ngày tới.
+
+`GET /api/history?days=30`: mỗi ngày một dòng, đủ bốn mốc, không có thì `null`:
 
 ```json
 {"days": [{"date": "2027-01-09", "measured": 47.1, "valid_hours": 24, "excluded_hours": 0,
   "forecasts": {"1": {"ridge": 49.0, "lo80": 36.2, "hi80": 65.8, "persistence": 55.3, "cams": 71.4},
                 "2": {"ridge": 52.0, "lo80": 36.0, "hi80": 74.9, "persistence": 60.1, "cams": 68.0},
-                "3": null}}]}
+                "3": null, "4": null}}]}
 ```
 
 `GET /api/scores`: `live` có thêm `cams`, `backtest` không có:

@@ -49,8 +49,8 @@ báo vượt." Quản trị thấy thêm liên kết "Quản trị" trên thanh 
 
 ## Từng trang
 
-**`/`** theo thứ tự: câu trả lời cho hôm nay trên nền ảnh Hà Nội (mức, µg/m³, AQI, khoảng dự báo, câu sức khỏe lấy từ
-[SPEC 04](04-mo-hinh.md), trạm và giờ phát hành) → 3 ngày, mỗi ngày một hàng với thanh dao động trên cùng thang đo → "Hôm qua: báo trước
+**`/`** theo thứ tự: số **đo được** của hôm nay cùng ảnh Hà Nội (mức, µg/m³, AQI, tính tới mấy giờ, dự kiến cả ngày, câu sức khỏe lấy từ
+[SPEC 04](04-mo-hinh.md), trạm và giờ phát hành) → 3 ngày tới, không gồm hôm nay, mỗi ngày một hàng với thanh dao động trên cùng thang đo → "Hôm qua: báo trước
 một ngày là X, đo được Y" → biểu đồ 30 ngày, cùng mốc báo trước một ngày → sai số rút gọn kèm liên kết sang `/du-lieu` → nguồn.
 "Có thể lên mức Kém" hiện khi cận trên vượt 50.
 
@@ -81,7 +81,8 @@ trị viên cuối cùng kèm giải thích.
 | Trạng thái | Hiện gì |
 | --- | --- |
 | Dự báo cũ | Dải thông báo phía trên, ghi ngày phát hành và lý do nếu biết. Bỏ ngày đã qua, câu trả lời chính là dự báo cho **hôm nay** trong bản cũ. Trước 09:00 chỉ báo "thường có sau 06:17", chưa coi là sự cố |
-| Bản gần nhất đã quá 3 ngày | Nói rõ không còn dùng được, không hiện số dự báo |
+| Chưa có số đo hôm nay | Số lớn là dự báo cả ngày, ghi rõ là dự báo |
+| Bản gần nhất đã quá 4 ngày | Nói rõ không còn dùng được, không hiện số dự báo |
 | Thiếu một mốc | Ngày đó ghi "Chưa có dự báo cho ngày này" |
 | Chưa từng có dự báo | Giải thích và giờ phát hành kế tiếp |
 | Trạm mất dữ liệu | Đường biểu đồ đứt đoạn, bảng ghi "không có số đo" |
