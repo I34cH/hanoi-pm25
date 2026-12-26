@@ -22,7 +22,7 @@ def ingest(conn, now: datetime, backfill: bool = False) -> None:
     since = datetime.combine(first, time(), HANOI).astimezone(timezone.utc)
     kept, excluded = filters.classify(openaq.hours(STATION.sensor_id, since, now))
     # Ngày Hà Nội bắt đầu từ 17:00 UTC hôm trước nên lấy lùi một ngày.
-    weather = open_meteo.weather(STATION, first - timedelta(days=1), today + timedelta(days=2))
+    weather = open_meteo.weather(STATION, first - timedelta(days=1), today + timedelta(days=3))
 
     with conn.transaction(), conn.cursor() as cur:
         cur.executemany(

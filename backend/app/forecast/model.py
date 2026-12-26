@@ -4,11 +4,7 @@ from sklearn.linear_model import RidgeCV
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from app.forecast.features import DAY
-
-
-def log_pm(values):
-    return np.log(np.maximum(values, 1.0))
+from app.forecast.features import DAY, log_pm
 
 
 def train(X: pd.DataFrame, daily: pd.Series, horizon: int, before: pd.Timestamp):

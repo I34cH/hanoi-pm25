@@ -2,7 +2,7 @@
 
 Mọi bảng nằm trong schema `app`, không dùng `public` (lý do: FR51 ở [SPEC 10](10-bao-mat.md)).
 
-## R1: dữ liệu và dự báo (`001_init.sql`)
+## R1: dữ liệu và dự báo (`001_init.sql`, `004_lead_day_4.sql`)
 
 ```sql
 CREATE TABLE measurements (
@@ -13,7 +13,7 @@ CREATE TABLE measurements (
 );
 CREATE TABLE weather_forecasts (
   valid_utc timestamptz NOT NULL,
-  lead_day  smallint    NOT NULL CHECK (lead_day BETWEEN 1 AND 3),
+  lead_day  smallint    NOT NULL CHECK (lead_day BETWEEN 1 AND 4),
   temperature real, humidity real, wind_speed real,
   wind_direction real, precipitation real, pressure real,
   PRIMARY KEY (valid_utc, lead_day)

@@ -1,6 +1,6 @@
-"""python -m app.forecast.issue  phát hành dự báo của hôm nay cho 3 ngày. Không có cách phát hành bù.
+"""python -m app.forecast.issue  phát hành dự báo của hôm nay cho hôm nay và 3 ngày tới. Không có cách phát hành bù.
 
-Mã thoát: 0 khi hôm nay có đủ ridge cho 3 mốc, 3 khi thiếu mốc nào đó.
+Mã thoát: 0 khi hôm nay có đủ ridge cho mọi mốc, 3 khi thiếu mốc nào đó.
 """
 
 import argparse
@@ -12,10 +12,10 @@ from datetime import datetime, timezone
 import pandas as pd
 
 from app.admin import runs
-from app.config import HANOI, STATION
+from app.config import HANOI, HORIZONS, STATION
 from app.db import connect
 from app.forecast.backtest import RESULT_FILE
-from app.forecast.features import DAY, HORIZONS, build, daily_mean, load, to_series
+from app.forecast.features import DAY, build, daily_mean, load, to_series
 from app.forecast.model import predict, train
 from app.ingest import open_meteo
 from app.ingest.http import SourceError
@@ -32,7 +32,7 @@ def _save(conn, today: pd.Timestamp, model: str, rows: list[tuple]) -> None:
 
 
 def issue(conn, now: datetime, notes: list[str] | None = None) -> int:
-    """Trả 0 nếu đủ ridge cho cả ba mốc, 3 nếu thiếu. Lý do thiếu được thêm vào notes."""
+    """Trả 0 nếu đủ ridge cho mọi mốc, 3 nếu thiếu. Lý do thiếu được thêm vào notes."""
     notes = [] if notes is None else notes
     past = json.loads(RESULT_FILE.read_text(encoding="utf-8"))
     if past["sensor_id"] != STATION.sensor_id:
@@ -62,7 +62,7 @@ def issue(conn, now: datetime, notes: list[str] | None = None) -> int:
         _save(conn, today, "ridge", ridge)
 
     try:
-        cams = daily_mean(to_series(open_meteo.cams(STATION, (today - DAY).date(), (today + 2 * DAY).date())))
+        cams = daily_mean(to_series(open_meteo.cams(STATION, (today - DAY).date(), (today + 3 * DAY).date())))
     except SourceError as e:
         print(f"Cảnh báo: không lấy được {e}")
         cams = pd.Series(dtype=float)

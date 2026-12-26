@@ -39,3 +39,6 @@ def dev_mode() -> bool:
         return env("APP_ENV") == "dev"
     except SystemExit:
         return False
+
+# Mốc h dự báo cho ngày T+h-1: 1 là hôm nay, 2 đến 4 là ba ngày tới. Cũng là số ngày báo trước của thời tiết.
+HORIZONS = (1, 2, 3, 4)

@@ -25,3 +25,13 @@ def daily_means(rows: list[tuple]) -> dict[date, tuple[float | None, int]]:
 def measured_days(conn) -> dict[date, tuple[float | None, int]]:
     # shortcut: đọc cả chuỗi mỗi lần gọi; thêm lọc theo ngày khi lịch sử dài đến mức chậm.
     return daily_means(usable_measurements(conn, STATION.sensor_id))
+
+
+def measured_today(conn) -> dict | None:
+    """Trung bình những giờ đã đo của hôm nay; until là tính tới mấy giờ. Chưa có giờ nào thì None."""
+    day = today()
+    hours = [(h.astimezone(HANOI), v) for h, v in usable_measurements(conn, STATION.sensor_id)]
+    hours = [(h.hour, v) for h, v in hours if h.date() == day]
+    if not hours:
+        return None
+    return {"date": day, "measured": fmean(v for _, v in hours), "hours": len(hours), "until": max(hours)[0] + 1}

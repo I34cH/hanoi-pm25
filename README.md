@@ -1,6 +1,6 @@
 # Hanoi PM2.5 Forecast
 
-Mỗi sáng dự báo bụi mịn PM2.5 ở Hà Nội cho 3 ngày, từ số đo của trạm (OpenAQ) và dự báo thời tiết
+Bụi mịn PM2.5 đo được hôm nay ở Hà Nội và dự báo cho 3 ngày tới, từ số đo của trạm (OpenAQ) và dự báo thời tiết
 (Open-Meteo), rồi công khai dự báo cạnh số đo thật.
 
 **Xem trang: https://hanoi-pm25.netlify.app**

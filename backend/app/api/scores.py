@@ -7,7 +7,7 @@ from statistics import fmean
 
 from app.api.aqi import exceeds
 from app.api.daily import measured_days, today
-from app.config import HANOI, STATION
+from app.config import HANOI, HORIZONS, STATION
 
 BACKTEST_FILE = Path(__file__).resolve().parents[1] / "forecast" / "backtest.json"
 MODELS = ("ridge", "persistence", "cams")
@@ -65,7 +65,7 @@ def scores(conn) -> dict:
     daily = measured_days(conn)
 
     horizons = {}
-    for h in (1, 2, 3):
+    for h in HORIZONS:
         days = [
             (p, daily[target][0])
             for (horizon, target), p in complete.items()

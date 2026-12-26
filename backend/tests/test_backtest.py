@@ -15,18 +15,18 @@ W = weather("2025-12-01", "2026-04-25")
 APRIL = pd.Timestamp("2026-04-01")
 
 
-@pytest.mark.parametrize("horizon", [1, 2, 3])
+@pytest.mark.parametrize("horizon", [1, 2, 3, 4])
 def test_april_forecasts_ignore_what_was_measured_after_they_were_issued(horizon):
-    """Đổi số đo từ 01/04: dự báo phát hành ngày 01/04 trở về trước không được đổi."""
+    """Đổi số đo từ 04:00 ngày 01/04: dự báo phát hành ngày 01/04 trở về trước không được đổi."""
     changed = PM.copy()
-    changed[changed.index >= APRIL] = 500.0
+    changed[changed.index >= APRIL + pd.Timedelta(hours=4)] = 500.0
     last_target = APRIL + pd.Timedelta(days=horizon - 1)
     a, b = (bt.run_horizon(s, W, horizon)["ridge"][:last_target] for s in (PM, changed))
     assert a.index[-1] == last_target
     pd.testing.assert_series_equal(a, b)
 
 
-@pytest.mark.parametrize("horizon", [1, 2, 3])
+@pytest.mark.parametrize("horizon", [1, 2, 3, 4])
 def test_training_only_uses_targets_before_the_month(monkeypatch, horizon):
     seen = []
 
@@ -52,7 +52,7 @@ def test_invalid_days_are_not_scored():
 def test_result_file_shape():
     result = bt.backtest(PM, W)
     assert result["sensor_id"] == STATION.sensor_id and result["from"] == "2026-03-01"
-    for h in "123":
+    for h in "1234":
         r = result["horizons"][h]
         assert set(r["models"]) == {"ridge", "persistence"}
         assert r["log_error_q10"] < 0 < r["log_error_q90"]
@@ -73,7 +73,7 @@ def test_zero_reading_does_not_break_the_log():
 
 
 def test_committed_result_meets_the_goal():
-    """SC1: MAE thấp hơn cách đoán 'giống hôm qua' ít nhất 10% ở cả ba mốc."""
+    """SC1: MAE thấp hơn cách đoán 'giống hôm qua' ít nhất 10% ở mọi mốc."""
     result = json.loads(bt.RESULT_FILE.read_text(encoding="utf-8"))
     assert result["sensor_id"] == STATION.sensor_id
     for r in result["horizons"].values():

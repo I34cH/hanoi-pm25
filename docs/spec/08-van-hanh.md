@@ -49,7 +49,11 @@ Render dùng *transaction pooler* (cổng 6543) và phải tắt prepared statem
 
 ## Thứ tự và lỗi trong job hằng ngày
 
+Lần 06:17 nạp toàn bộ lịch sử và phát hành dự báo. Từ 08:17 đến 22:17, mỗi 2 giờ nạp lại 7 ngày gần nhất để trang có số đo của hôm nay.
+Dự báo đã phát hành không đổi; nếu lần 06:17 bị GitHub trễ hay hỏng thì lần sau phát hành bù trong cùng ngày. Sáng 26/12/2026 lần
+06:17 chạy lúc 10:07.
+
 `ingest` → `forecast` → ghi `forecast-log` → `refresh`.
 - `ingest` lỗi thì dừng, job báo đỏ.
-- `forecast` thoát mã 3 thì job báo đỏ để GitHub gửi thư cho bạn, nhưng `refresh` vẫn chạy.
+- `forecast` thoát mã 3 ở lần 06:17 thì job báo đỏ để GitHub gửi thư cho bạn, nhưng `refresh` vẫn chạy.
 - Ghi `forecast-log` lỗi thì báo đỏ, không chặn `refresh`. Lần sau ghi bù những dòng còn thiếu.

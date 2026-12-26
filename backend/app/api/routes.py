@@ -11,9 +11,9 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app import db
 from app.api import export
 from app.api.aqi import aqi, exceeds, level
-from app.api.daily import measured_days, today
+from app.api.daily import measured_days, measured_today, today
 from app.api.scores import scores
-from app.config import STATION
+from app.config import HORIZONS, STATION
 
 MAX_DAYS = 366
 
@@ -76,6 +76,7 @@ def latest():
                ORDER BY target_date""",
             {"sensor": STATION.sensor_id},
         ).fetchall()
+        measured = measured_today(conn)
     if not rows:
         raise HTTPException(404, "Chưa có dự báo")
     issued_on = rows[0][0]
@@ -84,6 +85,10 @@ def latest():
         "issued_on": issued_on,
         "created_at": created_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "station": STATION.name,
+        "today": measured and {
+            **measured, "measured": _round(measured["measured"]),
+            "aqi": aqi(measured["measured"]), "level": level(measured["measured"])[0],
+        },
         "days": [
             {
                 "date": target,
@@ -138,7 +143,7 @@ def history(params: Annotated[HistoryParams, Query()]):
             "measured": _round(measured),
             "valid_hours": hours,
             "excluded_hours": excluded.get(day, 0),
-            "forecasts": {str(h): forecasts.get((day, h)) for h in (1, 2, 3)},
+            "forecasts": {str(h): forecasts.get((day, h)) for h in HORIZONS},
         })
     return {"days": days}
 

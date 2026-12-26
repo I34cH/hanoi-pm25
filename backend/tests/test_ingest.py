@@ -52,7 +52,7 @@ def test_daily_window_uses_hanoi_days(conn, sources):
     cli.ingest(conn, NOW)
     since, until = sources["calls"][0]
     assert since == datetime(2026, 1, 2, 17, tzinfo=timezone.utc) and until == NOW  # 00:00 ngày 03/01
-    assert sources["calls"][1] == (date(2026, 1, 2), date(2026, 1, 12))
+    assert sources["calls"][1] == (date(2026, 1, 2), date(2026, 1, 13))
 
 
 def test_source_failure_exits_non_zero_and_writes_nothing(conn, sources, monkeypatch):
