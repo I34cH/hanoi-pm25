@@ -47,6 +47,7 @@ export function HomeLive({ latest, history }: HomeLiveProps) {
     <>
       <HeroOpening
         notice={view?.notice ?? null}
+        measured={view?.measured ?? null}
         todayDay={slots[0]?.day ?? null}
         hasLatest={latest !== null}
         hasSlots={slots.length > 0}
@@ -54,16 +55,14 @@ export function HomeLive({ latest, history }: HomeLiveProps) {
         createdAt={latest?.created_at ?? null}
       />
 
-      <div className="mx-auto flex max-w-[90rem] flex-col gap-4 px-3 pb-4 md:gap-5 md:px-6 md:pb-5 xl:gap-[22px] xl:px-8">
-        {slots.length > 0 && <ThreeDayPanel slots={slots} />}
+      <div className="mx-auto flex max-w-[90rem] flex-col gap-4 px-3 pb-4 pt-3.5 md:gap-5 md:px-6 md:pb-5 md:pt-6 xl:gap-6 xl:px-8">
+        {slots.length > 1 && <ThreeDayPanel slots={slots.slice(1)} />}
 
-        <div className={slots.length === 0 ? "pt-4 md:pt-5" : undefined}>
-          <HistoryChart
-            history={history}
-            slots={slots}
-            yesterdayText={yesterday}
-          />
-        </div>
+        <HistoryChart
+          history={history}
+          slots={slots}
+          yesterdayText={yesterday}
+        />
       </div>
     </>
   );

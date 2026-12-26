@@ -48,12 +48,12 @@ export function SiteHeader({ activePath = "/" }: SiteHeaderProps) {
   }, [open]);
 
   return (
-    <header className="relative z-40 border-b border-white/12 bg-bar">
+    <header className="relative z-40 border-b border-line bg-bar">
       <div className="mx-auto max-w-[90rem] px-3 md:flex md:items-baseline md:justify-between md:gap-6 md:px-6 xl:px-8">
-        <div className="flex min-h-12 items-center justify-between gap-3 md:min-h-[54px]">
+        <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-1 md:min-h-[54px] md:flex-nowrap md:py-0">
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center whitespace-nowrap text-lg font-bold tracking-[-0.015em] text-ink no-underline hover:text-ink"
+            className="inline-flex min-h-11 items-center text-lg font-bold tracking-[-0.02em] text-ink no-underline hover:text-accent-strong md:whitespace-nowrap"
           >
             PM2.5 Hà Nội
           </Link>
@@ -64,7 +64,7 @@ export function SiteHeader({ activePath = "/" }: SiteHeaderProps) {
             aria-expanded={open}
             aria-controls="site-nav"
             onClick={() => setOpen((prev) => !prev)}
-            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-control border border-white/28 bg-transparent px-3 text-[0.9375rem] font-semibold text-ink hover:bg-white/10 md:hidden"
+            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-control border border-line-strong bg-panel px-3 text-[0.9375rem] font-semibold text-ink hover:bg-panel-2 md:hidden"
           >
             <svg
               viewBox="0 0 20 20"
@@ -87,7 +87,7 @@ export function SiteHeader({ activePath = "/" }: SiteHeaderProps) {
           ref={navRef}
           id="site-nav"
           aria-label="Điều hướng chính"
-          className={`${open ? "flex" : "hidden"} flex-col border-t border-white/12 pb-2.5 pt-1 md:flex md:flex-row md:items-baseline md:gap-2 md:border-t-0 md:p-0`}
+          className={`${open ? "flex" : "hidden"} flex-col border-t border-line pb-2.5 pt-1 md:flex md:flex-row md:items-baseline md:gap-2 md:border-t-0 md:p-0`}
         >
           {NAV_ITEMS.map((item) => {
             const isCurrent = item.href === activePath;
@@ -97,10 +97,10 @@ export function SiteHeader({ activePath = "/" }: SiteHeaderProps) {
                 href={item.href}
                 aria-current={isCurrent ? "page" : undefined}
                 onClick={() => setOpen(false)}
-                className={`inline-flex min-h-11 items-center border-l-[3px] px-2 text-base no-underline md:min-h-[54px] md:border-b-[3px] md:border-l-0 md:px-3 ${
+                className={`inline-flex min-h-11 items-center border-l-[3px] px-2.5 text-base no-underline md:min-h-[54px] md:border-b-[3px] md:border-l-0 md:px-3 ${
                   isCurrent
                     ? "border-accent font-bold text-ink"
-                    : "border-transparent font-medium text-ink-2 hover:text-ink"
+                    : "border-transparent font-medium text-ink-2 hover:text-accent-strong"
                 }`}
               >
                 {item.label}

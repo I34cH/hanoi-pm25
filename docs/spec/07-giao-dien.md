@@ -54,7 +54,7 @@ báo vượt." Quản trị thấy thêm liên kết "Quản trị" trên thanh 
 một ngày là X, đo được Y" → biểu đồ 30 ngày, cùng mốc báo trước một ngày → sai số rút gọn kèm liên kết sang `/du-lieu` → nguồn.
 "Có thể lên mức Kém" hiện khi cận trên vượt 50.
 
-Hướng hình ảnh (người dùng chọn 2026-12-25): ảnh Hà Nội thật và số lớn như Met Office, thanh dao động như Yr, nền xám xanh đậm, chữ Public Sans.
+Hướng hình ảnh (cập nhật 2026-12-26): nền sáng trung tính hơi lạnh (`#f2f5f8` / `#ffffff`), chữ gần đen, một màu nhấn xanh trời ban ngày (`#0369a1`), ảnh Hồ Tây – Hà Nội ban ngày đặt cạnh số đo thật hôm nay, thanh dao động 3 ngày tới trên cùng thang đo, chữ Public Sans.
 
 **`/du-lieu`**: bảng sai số theo mốc ngày (chạy thật và backtest tách riêng, ghi số ngày) → số ngày ô nhiễm bắt
 được, bỏ sót, báo thừa → biểu đồ chọn mốc ngày và khoảng thời gian → bảng → tải CSV → số giờ đo bị loại và lý do.
