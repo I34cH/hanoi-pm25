@@ -2,7 +2,7 @@
 
 export type ForecastDay = {
   date: string;
-  horizon: 1 | 2 | 3;
+  horizon: 1 | 2 | 3 | 4;
   pm25: number;
   lo80: number;
   hi80: number;
@@ -11,7 +11,17 @@ export type ForecastDay = {
   may_exceed_50: boolean;
 };
 
-export type Latest = { issued_on: string; created_at: string; station: string; days: ForecastDay[] };
+/** Trung bình các giờ đã đo trong ngày đang diễn ra. `until`: tính tới mấy giờ (1 đến 24). */
+export type MeasuredToday = { date: string; measured: number; hours: number; until: number; aqi: number; level: string };
+
+/** days gồm hôm nay (horizon 1) và ba ngày tới (2, 3, 4). */
+export type Latest = {
+  issued_on: string;
+  created_at: string;
+  station: string;
+  today: MeasuredToday | null;
+  days: ForecastDay[];
+};
 
 export type PastForecast = {
   ridge: number | null;
@@ -21,12 +31,14 @@ export type PastForecast = {
   cams: number | null;
 };
 
+export type HorizonKey = "1" | "2" | "3" | "4";
+
 export type HistoryDay = {
   date: string;
   measured: number | null;
   valid_hours: number;
   excluded_hours: number;
-  forecasts: Record<"1" | "2" | "3", PastForecast | null>;
+  forecasts: Record<HorizonKey, PastForecast | null>;
 };
 
 export type ModelScore = {
@@ -43,8 +55,8 @@ export type HorizonScores = {
 };
 
 export type Scores = {
-  live: { from: string | null; horizons: Record<"1" | "2" | "3", HorizonScores> };
-  backtest: { from: string; to: string; horizons: Record<"1" | "2" | "3", HorizonScores> };
+  live: { from: string | null; horizons: Record<HorizonKey, HorizonScores> };
+  backtest: { from: string; to: string; horizons: Record<HorizonKey, HorizonScores> };
   excluded: { reason: string; source: "auto" | "admin"; hours: number }[];
 };
 

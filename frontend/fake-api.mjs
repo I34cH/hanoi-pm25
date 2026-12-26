@@ -5,7 +5,7 @@
  */
 import { createServer } from "node:http";
 
-const STATES = ["mac-dinh", "o-nhiem-nang", "ca-ba-ngay-tot", "du-lieu-cu", "thieu-mot-moc", "chua-co-du-bao", "co-diem", "hong"];
+const STATES = ["mac-dinh", "o-nhiem-nang", "ca-ba-ngay-tot", "du-lieu-cu", "thieu-mot-moc", "chua-co-so-do", "chua-co-du-bao", "co-diem", "hong"];
 let state = process.env.STATE ?? "mac-dinh";
 
 const LEVELS = [[25, "Tốt"], [50, "Trung bình"], [80, "Kém"], [150, "Xấu"], [250, "Rất xấu"], [Infinity, "Nguy hại"]];
@@ -20,13 +20,16 @@ function aqi(pm) {
 }
 
 function latest() {
-  const values = { "o-nhiem-nang": [128, 162, 96], "ca-ba-ngay-tot": [12, 18, 21] }[state] ?? [38.7, 21.6, 43.9];
+  const values = { "o-nhiem-nang": [128, 162, 96, 74], "ca-ba-ngay-tot": [12, 18, 21, 16] }[state] ?? [38.7, 21.6, 43.9, 53.2];
   const start = state === "du-lieu-cu" ? -1 : 0;
   const days = values.map((pm25, i) => ({
     date: day(start + i), horizon: i + 1, pm25, lo80: round(pm25 * 0.7), hi80: round(pm25 * 1.5), aqi: aqi(pm25),
     level: LEVELS.find(([top]) => pm25 <= top)[1], may_exceed_50: aqi(pm25 * 1.5) > 100,
   }));
+  const now = round(values[0] * 1.1);
   return {
+    today: state === "chua-co-so-do" || start ? null
+      : { date: day(0), measured: now, hours: 14, until: 14, aqi: aqi(now), level: LEVELS.find(([top]) => now <= top)[1] },
     issued_on: day(start), created_at: `${day(start - 1)}T23:21:04Z`, station: "Công viên Nhân Chính - Khuất Duy Tiến",
     days: state === "thieu-mot-moc" ? days.filter((d) => d.horizon !== 2) : days,
   };
@@ -45,7 +48,7 @@ function history(count) {
       });
       return {
         date: day(-ago), measured: silent ? null : value, valid_hours: silent ? 9 : 24, excluded_hours: 0,
-        forecasts: Object.fromEntries([1, 2, 3].map((h) => [h, ago <= live ? past(h) : null])),
+        forecasts: Object.fromEntries([1, 2, 3, 4].map((h) => [h, ago <= live ? past(h) : null])),
       };
     }),
   };
@@ -53,7 +56,7 @@ function history(count) {
 
 function scores() {
   const model = (mae, hit) => ({ mae, bias: mae && -0.4, over50_hit: hit, over50_missed: 28 - hit, over50_false: 6 });
-  const block = (days, cams) => Object.fromEntries([[6.6, 8.1], [7.8, 11], [8.3, 12.5]].map(([ridge, naive], i) => [
+  const block = (days, cams) => Object.fromEntries([[6.6, 8.1], [7.8, 11], [8.3, 12.5], [9.2, 12.8]].map(([ridge, naive], i) => [
     i + 1, { days, models: { ridge: model(days ? ridge : null, 12), persistence: model(days ? naive : null, 17), ...(cams && { cams: model(days ? 14.2 : null, 9) }) } },
   ]));
   const live = state === "co-diem" ? 20 : 0;
