@@ -4,7 +4,8 @@
   base = "frontend"
   publish = ".next"
   # API gói miễn phí ngủ khi rảnh, nên gọi cho nó thức trước rồi mới dựng trang.
-  command = "curl -sSf --retry 15 --retry-all-errors --retry-delay 5 --max-time 30 $API_URL/health && npm run build"
+  # Next.js giữ dữ liệu API cũ qua các lần dựng, nên xóa đi để lấy số mới.
+  command = "curl -sSf --retry 15 --retry-all-errors --retry-delay 5 --max-time 30 $API_URL/health && rm -rf .next/cache/fetch-cache && npm run build"
 
 [build.environment]
   NODE_VERSION = "22"

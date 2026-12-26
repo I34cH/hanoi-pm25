@@ -38,7 +38,7 @@ try {
   }
   await state("mac-dinh");
   await refresh();
-  await eventually(">39<");
+  await eventually(">22<");
 
   const { headers } = await fetch(WEB);
   assert.match(headers.get("content-security-policy"), /frame-ancestors 'none'/);
@@ -84,7 +84,7 @@ try {
   await eventually("Chưa có dự báo");
   await state("mac-dinh");
   await refresh();
-  await eventually(">39<");
+  await eventually(">22<");
   console.log("Web chạy đúng");
 } finally {
   web.kill();

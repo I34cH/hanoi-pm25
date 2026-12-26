@@ -99,7 +99,6 @@ export function TimeSeriesPlot({
   if (isPhone) {
     xTickIndices = [0, Math.floor((n - 1) / 2), n - 1];
   } else if (n > 45) {
-    // 90-day view on desktop/tablet: ~6 evenly spaced ticks
     const tickCount = 6;
     xTickIndices = Array.from({ length: tickCount }, (_, idx) =>
       Math.round((idx * (n - 1)) / (tickCount - 1)),
@@ -156,8 +155,8 @@ export function TimeSeriesPlot({
   }
 
   const dense = n > 45;
-  const dotR = dense ? 2.1 : 3.1;
-  const pastR = dense ? 3.0 : 3.8;
+  const dotR = dense ? 2.1 : 3.2;
+  const pastR = dense ? 3.2 : 4.0;
 
   return (
     <div
@@ -168,14 +167,14 @@ export function TimeSeriesPlot({
       onKeyDown={handleKeyDown}
       onPointerMove={mapPointerToIndex}
       onPointerDown={mapPointerToIndex}
-      className="cursor-crosshair select-none rounded-[3px] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ink"
+      className="cursor-crosshair select-none rounded-[3px] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-focus"
     >
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className="block h-auto w-full"
         aria-hidden="true"
       >
-        {/* Subtle tint for forecast zone */}
+        {/* Subtle daytime sky tint for forecast zone */}
         {hasForecast && (
           <>
             <rect
@@ -183,7 +182,16 @@ export function TimeSeriesPlot({
               y={padT}
               width={plotRight - (padL + splitIdx * step)}
               height={plotH}
-              fill="rgba(255,255,255,0.06)"
+              fill="var(--color-accent-soft)"
+            />
+            <line
+              x1={padL + splitIdx * step}
+              y1={padT}
+              x2={padL + splitIdx * step}
+              y2={padT + plotH}
+              stroke="var(--color-line-strong)"
+              strokeWidth="1"
+              strokeDasharray="3 3"
             />
             <text
               x={plotRight - 4}
@@ -191,7 +199,7 @@ export function TimeSeriesPlot({
               textAnchor="end"
               fontSize="14"
               fontWeight="700"
-              fill="#dbe5ef"
+              fill="var(--color-accent-strong)"
             >
               Dự báo
             </text>
@@ -209,9 +217,9 @@ export function TimeSeriesPlot({
                 y1={yy}
                 x2={plotRight}
                 y2={yy}
-                stroke={is50 ? "#fbbf24" : "rgba(255,255,255,0.14)"}
-                strokeWidth={is50 ? 1.6 : 1}
-                strokeDasharray={is50 ? "5 4" : undefined}
+                stroke={is50 ? "var(--color-threshold)" : "var(--color-grid)"}
+                strokeWidth={is50 ? 1.75 : 1}
+                strokeDasharray={is50 ? "6 4" : undefined}
               />
               <text
                 x={padL - 8}
@@ -219,7 +227,7 @@ export function TimeSeriesPlot({
                 textAnchor="end"
                 fontSize="14"
                 fontWeight={is50 ? "700" : "400"}
-                fill={is50 ? "#ffffff" : "#c3d2e0"}
+                fill={is50 ? "var(--color-ink)" : "var(--color-ink-3)"}
               >
                 {t}
               </text>
@@ -234,24 +242,24 @@ export function TimeSeriesPlot({
             y1={padT}
             x2={xOf(safeSelected)}
             y2={padT + plotH}
-            stroke="rgba(255,255,255,0.45)"
+            stroke="var(--color-guide)"
             strokeWidth="1.5"
             strokeDasharray="3 3"
           />
         )}
 
-        {/* Measured polylines (straight segments, broken at silent days) */}
+        {/* Measured polylines (solid near-black segments, broken at silent days) */}
         {segments.map((points, idx) => (
           <polyline
             key={idx}
             fill="none"
-            stroke="#ffffff"
-            strokeWidth={dense ? "1.8" : "2.2"}
+            stroke="var(--color-ink)"
+            strokeWidth={dense ? "1.9" : "2.3"}
             points={points}
           />
         ))}
 
-        {/* Past forecasts as hollow lime dots (not joined) */}
+        {/* Past forecasts as hollow sky-blue rings (distinct from solid dots even in B&W print) */}
         {pts.slice(0, splitIdx).map((p, i) => {
           if (p.kind !== "measured" || p.pastForecast === null) return null;
           return (
@@ -260,14 +268,14 @@ export function TimeSeriesPlot({
               cx={xOf(i)}
               cy={yOf(p.pastForecast)}
               r={pastR}
-              fill="#243342"
-              stroke="#b8dc3c"
-              strokeWidth="2"
+              fill="var(--color-panel)"
+              stroke="var(--color-accent)"
+              strokeWidth="2.2"
             />
           );
         })}
 
-        {/* Measured dots */}
+        {/* Measured dots (solid near-black circles) */}
         {pts.slice(0, splitIdx).map((p, i) => {
           if (p.kind !== "measured" || p.measured === null) return null;
           return (
@@ -276,12 +284,12 @@ export function TimeSeriesPlot({
               cx={xOf(i)}
               cy={yOf(p.measured)}
               r={dotR}
-              fill="#ffffff"
+              fill="var(--color-ink)"
             />
           );
         })}
 
-        {/* Future forecast days: separate dots + vertical ranges (not connected) */}
+        {/* Future forecast days: dashed range band + diamond marker (distinct in B&W print) */}
         {pts.slice(splitIdx).map((p, offset) => {
           if (
             p.kind !== "forecast" ||
@@ -297,6 +305,8 @@ export function TimeSeriesPlot({
           const fy = yOf(p.pm25);
           const yHi = yOf(p.hi80);
           const yLo = yOf(p.lo80);
+          const d = 5.5;
+          const diamond = `${fx},${fy - d} ${fx + d},${fy} ${fx},${fy + d} ${fx - d},${fy}`;
           return (
             <g key={`f-${p.date}`}>
               <rect
@@ -304,20 +314,19 @@ export function TimeSeriesPlot({
                 y={yHi}
                 width={bandW}
                 height={Math.max(4, yLo - yHi)}
-                rx="3"
-                fill="rgba(184,220,60,0.28)"
-                stroke="rgba(184,220,60,0.75)"
-                strokeWidth="1"
+                rx="2"
+                fill="var(--color-accent-band)"
+                stroke="var(--color-accent)"
+                strokeWidth="1.25"
+                strokeDasharray="3 2"
               />
-              <line x1={fx - 5} y1={yHi} x2={fx + 5} y2={yHi} stroke="#b8dc3c" strokeWidth="2" />
-              <line x1={fx - 5} y1={yLo} x2={fx + 5} y2={yLo} stroke="#b8dc3c" strokeWidth="2" />
-              <circle
-                cx={fx}
-                cy={fy}
-                r="4.8"
-                fill="#b8dc3c"
-                stroke="#141f2a"
-                strokeWidth="2"
+              <line x1={fx - 5} y1={yHi} x2={fx + 5} y2={yHi} stroke="var(--color-accent-strong)" strokeWidth="2" />
+              <line x1={fx - 5} y1={yLo} x2={fx + 5} y2={yLo} stroke="var(--color-accent-strong)" strokeWidth="2" />
+              <polygon
+                points={diamond}
+                fill="var(--color-accent)"
+                stroke="var(--color-panel)"
+                strokeWidth="1.5"
               />
             </g>
           );
@@ -328,14 +337,14 @@ export function TimeSeriesPlot({
           <circle
             cx={xOf(safeSelected)}
             cy={activeDotY}
-            r="8.5"
+            r="9"
             fill="none"
-            stroke="#ffffff"
+            stroke="var(--color-ink)"
             strokeWidth="2"
           />
         )}
 
-        {/* X-axis ticks — first and last centred under their own points */}
+        {/* X-axis ticks */}
         {uniqueXTicks.map((ti) => (
           <text
             key={ti}
@@ -344,7 +353,7 @@ export function TimeSeriesPlot({
             textAnchor="middle"
             fontSize="14"
             fontWeight={ti >= splitIdx ? "700" : "400"}
-            fill={ti >= splitIdx ? "#ffffff" : "#c3d2e0"}
+            fill={ti >= splitIdx ? "var(--color-ink)" : "var(--color-ink-3)"}
           >
             {pts[ti].short}
           </text>

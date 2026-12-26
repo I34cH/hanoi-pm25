@@ -27,21 +27,44 @@
 }
 
 @theme {
-  --color-bar: #1a2129;
-  --color-page: #354759;
-  --color-panel: #243342;
-  --color-panel-2: #2d3e4f;
-  --color-track: #1b2835;
-  --color-hero-fallback: #17222d;
-  --color-ink: #ffffff;
-  --color-ink-2: #e2ecf5;
-  --color-ink-3: #c3d2e0;
-  --color-link: #d4ecff;
-  --color-accent: #b8dc3c;
-  --color-threshold: #fbbf24;
-  --color-notice-bg: #3b3116;
-  --color-notice-border: #eab308;
-  --color-notice-ink: #fef9e7;
+  /* Cool-neutral daylight surfaces */
+  --color-bar: #ffffff;
+  --color-page: #f2f5f8;
+  --color-panel: #ffffff;
+  --color-panel-2: #edf2f7;
+  --color-track: #e2e8f0;
+  --color-hero-fallback: #dbe7f2;
+
+  /* Structural hairlines & accessible UI borders */
+  --color-line: #d4dee7;
+  --color-line-strong: #6e7f93;
+  --color-swatch-edge: #475569;
+  --color-grid: #dce4ec;
+  --color-guide: #64748b;
+
+  /* Near-black cool slate inks (all >= WCAG AA at 14px) */
+  --color-ink: #0f172a;
+  --color-ink-2: #2d3b4e;
+  --color-ink-3: #4b5d73;
+
+  /* Single daytime sky accent */
+  --color-accent: #0369a1;
+  --color-accent-strong: #075985;
+  --color-accent-soft: #e0f2fe;
+  --color-accent-band: #bae6fd;
+  --color-link: #0369a1;
+  --color-link-hover: #075985;
+  --color-focus: #075985;
+
+  /* Semantic utility tokens */
+  --color-threshold: #b45309;
+  --color-notice-bg: #fef3c7;
+  --color-notice-border: #b45309;
+  --color-notice-ink: #451a03;
+  --color-series-alt: #64748b;
+  --color-series-cams: #334155;
+  --color-photo-tag: #0f172a;
+  --color-photo-ink: #ffffff;
 
   --radius-mark: 2px;
   --radius-control: 4px;
@@ -53,6 +76,7 @@
 @layer base {
   html {
     font-size: 100%;
+    color-scheme: light;
   }
 
   body {
@@ -70,41 +94,13 @@
   }
 
   a:hover {
-    color: var(--color-ink);
+    color: var(--color-link-hover);
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-ink);
+    outline: 3px solid var(--color-focus);
     outline-offset: 2px;
     border-radius: 3px;
-  }
-}
-
-/* Directional scrim over Hanoi skyline photo: AA contrast under text, open over twilight sky */
-.hero-scrim {
-  background-image: linear-gradient(
-    180deg,
-    rgba(14, 22, 31, 0.44) 0%,
-    rgba(14, 22, 31, 0.78) 44%,
-    rgba(17, 27, 37, 0.88) 100%
-  );
-}
-
-@media (min-width: 768px) {
-  .hero-scrim {
-    background-image:
-      linear-gradient(
-        96deg,
-        rgba(13, 21, 30, 0.84) 0%,
-        rgba(15, 24, 34, 0.74) 44%,
-        rgba(18, 29, 41, 0.34) 74%,
-        rgba(20, 31, 43, 0.22) 100%
-      ),
-      linear-gradient(
-        180deg,
-        rgba(13, 21, 30, 0.16) 0%,
-        rgba(13, 21, 30, 0.56) 100%
-      );
   }
 }
 
@@ -113,11 +109,20 @@
   font-feature-settings: "tnum" 1;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+/* Preserve the six official QĐ 1459 AQI swatch colors in Forced Colors Mode */
+.aqi-swatch {
+  forced-color-adjust: none;
+}
+
+/* Opt in to disclosure chevron motion only when reduced motion is not requested */
+@media (prefers-reduced-motion: no-preference) {
+  .disclosure-chevron {
+    transition: transform 150ms ease-out;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 3px solid Highlight;
   }
 }
