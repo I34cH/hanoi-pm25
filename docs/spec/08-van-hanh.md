@@ -28,13 +28,17 @@ Render dùng *transaction pooler* (cổng 6543) và phải tắt prepared statem
 
 **Tổng chi phí:** 0 đồng cho cả R1, R2, R3, vì hệ thống không gửi email.
 
-- Vì API và DB có thể ngủ, trang không gọi API lúc khách mở. Cuối job hằng ngày: gọi `/health` đến khi API thức, gọi
-  `/revalidate` (`Authorization: Bearer <REVALIDATE_SECRET>`), rồi mở từng trang công khai một lần để dựng lại.
-  Lần mở đó vẫn nhận bản cũ. API hỏng thì khách tiếp tục thấy bản gần nhất, không thấy trang lỗi.
+- Trang công khai không phụ thuộc Render: ngày 26 và 27/12/2026 job gọi 15 phút mà API không thức, chưa rõ nguyên nhân. Job hằng
+  ngày chạy API ngay trong GitHub Actions, lưu kết quả của `/api/forecast/latest`, `/api/history?days=90`, `/api/scores` thành file
+  cùng đường dẫn ở nhánh `web-data` (một commit, ghi đè mỗi lần). Web đọc các file đó qua `DATA_URL`.
+- Sau đó job chờ hơn 5 phút (GitHub nhớ file cũ 5 phút), gọi `/revalidate` (`Authorization: Bearer <REVALIDATE_SECRET>`), rồi mở
+  từng trang công khai để dựng lại. Lần mở đầu vẫn nhận bản cũ. Đọc file lỗi thì khách tiếp tục thấy bản gần nhất.
+- Render còn phục vụ nút tải CSV và phần tài khoản.
 - Khóa bí mật đặt trong GitHub Secrets và biến môi trường của nơi deploy, không nằm trong code hay log.
 - Quyền của từng tài khoản DB: [SPEC 03](03-database.md).
 - Biến môi trường thêm:
-  - R1: `API_URL`, `WEB_URL`, `REVALIDATE_SECRET`
+  - R1: `API_URL`, `WEB_URL`, `REVALIDATE_SECRET`, `DATA_URL` (chỉ trên Netlify:
+    `https://raw.githubusercontent.com/I34cH/hanoi-pm25/web-data`; bỏ trống thì web đọc từ `API_URL`)
   - R2: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (được phép công khai). Khóa Google nhập trong trang quản trị Supabase
 - Open-Meteo miễn phí cho mục đích phi thương mại và yêu cầu ghi nguồn Open-Meteo và CAMS.
 
@@ -49,11 +53,12 @@ Render dùng *transaction pooler* (cổng 6543) và phải tắt prepared statem
 
 ## Thứ tự và lỗi trong job hằng ngày
 
-Lần 06:17 nạp toàn bộ lịch sử và phát hành dự báo. Từ 08:17 đến 22:17, mỗi 2 giờ nạp lại 7 ngày gần nhất để trang có số đo của hôm nay.
+Lần 06:17 nạp 7 ngày gần nhất và phát hành dự báo. Từ 08:17 đến 22:17, mỗi 2 giờ nạp lại như vậy để trang có số đo của hôm nay.
+Chạy tay (`workflow_dispatch`) thì nạp toàn bộ lịch sử, dùng khi job nghỉ quá 7 ngày.
 Dự báo đã phát hành không đổi; nếu lần 06:17 bị GitHub trễ hay hỏng thì lần sau phát hành bù trong cùng ngày. Sáng 26/12/2026 lần
 06:17 chạy lúc 10:07.
 
-`ingest` → `forecast` → ghi `forecast-log` → `refresh`.
+`ingest` → `forecast` → xuất dữ liệu cho web → ghi `forecast-log` và `refresh` (ghi `web-data`, làm mới web).
 - `ingest` lỗi thì dừng, job báo đỏ.
 - `forecast` thoát mã 3 ở lần 06:17 thì job báo đỏ để GitHub gửi thư cho bạn, nhưng `refresh` vẫn chạy.
 - Ghi `forecast-log` lỗi thì báo đỏ, không chặn `refresh`. Lần sau ghi bù những dòng còn thiếu.

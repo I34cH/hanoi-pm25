@@ -65,7 +65,8 @@ export const PUBLIC_TAG = "cong-khai";
 
 /** Lỗi thì ném ra, để Next.js giữ bản trang cũ thay vì dựng một trang trống. */
 async function get(path: string): Promise<Response> {
-  const response = await fetch(new URL(path, process.env.API_URL), {
+  // Trên Netlify, DATA_URL là nhánh web-data trên GitHub: file tĩnh cùng đường dẫn với API, bỏ qua phần sau dấu ?.
+  const response = await fetch(`${process.env.DATA_URL ?? process.env.API_URL}${path}`, {
     cache: "force-cache",
     next: { tags: [PUBLIC_TAG] },
     signal: AbortSignal.timeout(60_000),
@@ -83,7 +84,7 @@ export async function getLatest(): Promise<Latest | null> {
 export async function getHistory(days = 30): Promise<HistoryDay[]> {
   const response = await get(`/api/history?days=${days}`);
   if (!response.ok) throw new Error("API không có /api/history");
-  return (await response.json()).days;
+  return (await response.json()).days.slice(-days);
 }
 
 export async function getScores(): Promise<Scores> {
