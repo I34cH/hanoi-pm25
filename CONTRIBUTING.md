@@ -39,7 +39,7 @@ phát hành.
 Thay đổi job trên `dev` thì thử bằng nút chạy tay, chọn nhánh `dev`. Nút này chỉ hiện khi file workflow đã có ở
 `main`. Lần chạy thử **không được ghi vào `forecast-log`**: bước ghi chỉ chạy trên `main`.
 
-`forecast-log` là nhánh dữ liệu do job tự ghi. Không gộp vào `main` hay `dev`, không sửa tay.
+`forecast-log` và `web-data` là nhánh dữ liệu do job tự ghi. Không gộp vào `main` hay `dev`, không sửa tay.
 
 ## Làm song song
 
