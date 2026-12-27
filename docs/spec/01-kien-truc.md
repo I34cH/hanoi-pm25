@@ -20,9 +20,10 @@ GitHub Actions, 06:17 giờ Hà Nội mỗi ngày
   1. ingest   : OpenAQ + Open-Meteo ──> PostgreSQL
   2. forecast : huấn luyện, dự báo  ──> PostgreSQL
   3. log      : ghi dự báo vào nhánh forecast-log trên GitHub
-  4. refresh  : đánh thức API, báo Next.js dựng lại trang
+  4. refresh  : ghi dữ liệu 3 trang vào nhánh web-data, báo Next.js dựng lại trang
 
-Trình duyệt ──> Next.js (trang dựng sẵn) ──> FastAPI (chỉ đọc) ──> PostgreSQL
+Trình duyệt ──> Next.js (trang dựng sẵn) ──> file ở nhánh web-data
+            └─> tải CSV, tài khoản ──> FastAPI ──> PostgreSQL
 ```
 
 Mô hình huấn luyện lại mỗi lần chạy nên không cần nơi lưu mô hình.

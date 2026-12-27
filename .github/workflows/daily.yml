@@ -86,7 +86,7 @@ jobs:
       - name: Nạp số đo và thời tiết
         env:
           OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
-          BACKFILL: ${{ github.event.schedule != '17 1-15/2 * * *' && '--backfill' || '' }}
+          BACKFILL: ${{ github.event_name == 'workflow_dispatch' && '--backfill' || '' }}
         run: python -m app.ingest $BACKFILL
 
       - name: Phát hành dự báo
@@ -102,6 +102,22 @@ jobs:
         with:
           name: forecasts
           path: ${{ runner.temp }}/forecasts.csv
+          if-no-files-found: error
+          retention-days: 7
+
+      # Web đọc các file này, không gọi API trên Render: gói miễn phí ngủ và có lúc gọi 15 phút không thức.
+      - name: Xuất dữ liệu cho web
+        run: |
+          python -m uvicorn app.main:app --port 8000 --log-level warning &
+          for path in forecast/latest "history?days=90" scores; do
+            file="$RUNNER_TEMP/web/api/${path%%\?*}"
+            mkdir -p "$(dirname "$file")"
+            curl -sSf --retry 20 --retry-connrefused --retry-delay 1 -o "$file" "http://127.0.0.1:8000/api/$path"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-data
+          path: ${{ runner.temp }}/web
           if-no-files-found: error
           retention-days: 7
     outputs:
@@ -130,17 +146,31 @@ jobs:
     needs: forecast
     if: github.ref == 'refs/heads/main' && vars.WEB_URL != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    permissions: {}
+    timeout-minutes: 15
+    permissions:
+      contents: write
     steps:
-      - name: Đợi API thức rồi làm mới web
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-data
+          path: web-data
+      - name: Ghi vào nhánh web-data
+        working-directory: web-data
         env:
-          API_URL: ${{ vars.API_URL }}
+          TOKEN: ${{ github.token }}
+        run: |
+          # Nhánh chỉ có một commit: đây là bản mới nhất cho web, còn lịch sử nằm ở forecast-log.
+          git init -q
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Dữ liệu cho web"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:refs/heads/web-data
+      - name: Làm mới web
+        env:
           WEB_URL: ${{ vars.WEB_URL }}
           REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
         run: |
-          # Sáng 26/12/2026 Render trả 502 hơn 2 phút mà chưa khởi động API, nên chờ tới khoảng 15 phút.
-          curl -sSf --retry 60 --retry-all-errors --retry-delay 15 --retry-max-time 900 --max-time 60 "$API_URL/health"
+          sleep 310 # raw.githubusercontent.com nhớ file cũ tới 5 phút
           curl -sSf --max-time 60 -X POST -H "Authorization: Bearer $REVALIDATE_SECRET" "$WEB_URL/revalidate"
           # Lần mở đầu nhận bản cũ và kích hoạt dựng lại, lần sau mới là bản mới.
           for turn in 1 2; do
@@ -149,6 +179,8 @@ jobs:
             done
             sleep 15
           done
+          created=$(jq -r .created_at web-data/api/forecast/latest)
+          curl -sSf --max-time 60 "$WEB_URL/" | grep -qF "$created" || { echo "::error::Web chưa hiện bản dự báo $created"; exit 1; }
 
   # Thiếu ridge ở một mốc: phần có được vẫn lưu, nhưng cả lần chạy phải báo đỏ.
   check:
